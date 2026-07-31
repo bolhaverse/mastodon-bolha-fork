@@ -32,6 +32,7 @@ class Sanitize
         next true if /^(mention|hashtag)$/.match?(e) # semantic classes
         next true if /^(ellipsis|invisible)$/.match?(e) # link formatting classes
         next true if e == 'quote-inline'
+        next true if node.name == 'code' && /\Alanguage-[\w#+-]+\z/.match?(e) # bolha: realce de sintaxe (highlight.js)
       end
 
       node['class'] = class_list.join(' ')
@@ -116,6 +117,7 @@ class Sanitize
         'ol' => %w(start reversed),
         'li' => %w(value),
         'p' => %w(class),
+        'code' => %w(class), # bolha: classe language-* para realce de sintaxe
       },
 
       add_attributes: {
