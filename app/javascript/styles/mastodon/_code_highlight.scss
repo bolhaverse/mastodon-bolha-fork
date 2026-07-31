@@ -1,0 +1,96 @@
+// bolha: tema de realce de sintaxe para blocos de codigo em posts markdown.
+// Paleta baseada no github-dark. Usa uma superficie escura fixa no bloco de
+// codigo para manter a legibilidade dos tokens em qualquer skin (Tangerine
+// claro ou escuro), a exemplo de editores que mantem o code block escuro.
+// O realce em si e aplicado no client (highlight.js); ver
+// app/javascript/mastodon/utils/code_highlight.js
+
+.status__content__text,
+.e-content,
+.edit-indicator__content,
+.reply-indicator__content {
+  // Superficie escura consistente quando o bloco foi realçado.
+  pre:has(code.hljs) {
+    background: #0d1117;
+    color: #e6edf3;
+  }
+
+  code.hljs {
+    display: block;
+    overflow-x: auto;
+    color: #e6edf3;
+    background: transparent;
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: #8b949e;
+    font-style: italic;
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-literal,
+  .hljs-section,
+  .hljs-doctag,
+  .hljs-name,
+  .hljs-strong {
+    color: #ff7b72;
+  }
+
+  .hljs-deletion {
+    color: #ffdcd7;
+    background-color: #67060c;
+  }
+
+  .hljs-number,
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-selector-attr,
+  .hljs-selector-pseudo,
+  .hljs-meta {
+    color: #79c0ff;
+  }
+
+  .hljs-built_in,
+  .hljs-builtin-name,
+  .hljs-type,
+  .hljs-class .hljs-title,
+  .hljs-title.class_,
+  .hljs-attr,
+  .hljs-attribute {
+    color: #ffa657;
+  }
+
+  .hljs-string,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-addition,
+  .hljs-regexp,
+  .hljs-selector-id,
+  .hljs-selector-class {
+    color: #a5d6ff;
+  }
+
+  .hljs-addition {
+    background-color: #033a16;
+  }
+
+  .hljs-title,
+  .hljs-title.function_,
+  .hljs-function .hljs-title {
+    color: #d2a8ff;
+  }
+
+  .hljs-tag {
+    color: #7ee787;
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: 700;
+  }
+}
