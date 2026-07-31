@@ -33,6 +33,7 @@ class Sanitize
         next true if /^(ellipsis|invisible)$/.match?(e) # link formatting classes
         next true if e == 'quote-inline'
         next true if node.name == 'code' && /\Alanguage-[\w#+-]+\z/.match?(e) # bolha: realce de sintaxe (highlight.js)
+        next true if node.name == 'p' && /\Amd-(heading|h[1-6])\z/.match?(e) # bolha: nivel dos headings markdown (local-only)
       end
 
       node['class'] = class_list.join(' ')
@@ -61,9 +62,10 @@ class Sanitize
       return unless %w(h1 h2 h3 h4 h5 h6).include?(env[:node_name])
 
       current_node = env[:node]
+      level = current_node.name # h1..h6 (bolha: preserva o nivel antes do rename)
 
       current_node.name = 'strong'
-      current_node.wrap('<p></p>')
+      current_node.wrap(%(<p class="md-heading md-#{level}"></p>)) # bolha: distingue H1-H6 na renderizacao (local-only)
     end
 
     # We assume that incomming <math> nodes are of the form
