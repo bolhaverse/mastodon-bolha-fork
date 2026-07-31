@@ -502,6 +502,8 @@
   "compose_form.hashtag_warning": "Esta publicação não será exibida sob nenhuma hashtag, já que não é pública. Apenas publicações públicas podem ser pesquisadas por meio de hashtags.",
   "compose_form.lock_disclaimer": "Seu perfil não está {locked}. Qualquer um pode te seguir e ver as suas publicações privadas.",
   "compose_form.lock_disclaimer.lock": "trancado",
+  "compose_form.markdown.off": "Voltar para texto simples",
+  "compose_form.markdown.on": "Escrever em Markdown",
   "compose_form.placeholder": "No que você está pensando?",
   "compose_form.poll.duration": "Duração da enquete",
   "compose_form.poll.multiple": "Múltipla escolha",
