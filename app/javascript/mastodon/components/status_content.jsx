@@ -18,6 +18,7 @@ import { languages as preloadedLanguages } from 'mastodon/initial_state';
 import { EmojiHTML } from './emoji/html';
 import { injectIntl } from './intl';
 import { HandledLink } from './status/handled_link';
+import { highlightCodeIn } from '../utils/code_highlight';
 import { compareUrls } from '../utils/compare_urls';
 
 const MAX_HEIGHT = 706; // 22px * 32 (+ 2px padding at the top)
@@ -109,6 +110,9 @@ class StatusContent extends PureComponent {
 
       onCollapsedToggle(collapsed);
     }
+
+    // bolha: realce de sintaxe nos blocos de codigo de posts em markdown.
+    highlightCodeIn(node);
   }
 
   componentDidMount () {

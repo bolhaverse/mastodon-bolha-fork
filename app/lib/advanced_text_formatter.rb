@@ -7,9 +7,14 @@ class AdvancedTextFormatter < TextFormatter
       @format_link = block
     end
 
-    def block_code(code, _language)
+    def block_code(code, language)
+      # bolha: preserva a linguagem declarada (info string ```lang) como classe
+      # language-*, que o highlight.js no client usa em vez de auto-detectar.
+      # O sanitizer (MASTODON_STRICT) so permite language-* em <code>.
+      lang = language.to_s[/[\w#+-]+/]&.downcase
+      code_tag = lang.present? ? %(<code class="language-#{lang}">) : '<code>'
       <<~HTML
-        <pre><code>#{ERB::Util.h(code).gsub("\n", '<br/>')}</code></pre>
+        <pre>#{code_tag}#{ERB::Util.h(code).gsub("\n", '<br/>')}</code></pre>
       HTML
     end
 
