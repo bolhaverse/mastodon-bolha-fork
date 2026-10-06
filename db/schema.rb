@@ -1346,6 +1346,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
     t.bigint "in_reply_to_id"
     t.string "language"
     t.boolean "local"
+    t.boolean "local_only"
     t.bigint "ordered_media_attachment_ids", array: true
     t.bigint "poll_id"
     t.integer "quote_approval_policy", default: 0, null: false
