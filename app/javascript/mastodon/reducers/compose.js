@@ -44,6 +44,7 @@ import {
   COMPOSE_SPOILER_TEXT_CHANGE,
   COMPOSE_CONTENT_TYPE_CHANGE,
   COMPOSE_EXPIRATION_CHANGE,
+  COMPOSE_LOCAL_ONLY_CHANGE,
   COMPOSE_LANGUAGE_CHANGE,
   COMPOSE_COMPOSING_CHANGE,
   COMPOSE_EMOJI_INSERT,
@@ -69,6 +70,8 @@ const initialState = ImmutableMap({
   spoiler_text: '',
   content_type: 'text/plain',
   expires_in: null,
+  local_only: false,
+  local_only_locked: false,
   privacy: null,
   id: null,
   text: '',
@@ -128,6 +131,8 @@ function clearAll(state) {
     map.set('spoiler_text', '');
     map.set('content_type', 'text/plain');
     map.set('expires_in', null);
+    map.set('local_only', false);
+    map.set('local_only_locked', false);
     map.set('is_submitting', false);
     map.set('is_changing_upload', false);
     map.set('in_reply_to', null);
@@ -429,6 +434,9 @@ export const composeReducer = (state = initialState, action) => {
     return state.withMutations(map => {
       map.set('id', null);
       map.set('in_reply_to', action.status.get('id'));
+      // bolha: a reply to a local-only post is always local-only
+      map.set('local_only', !!action.status.get('local_only'));
+      map.set('local_only_locked', !!action.status.get('local_only'));
       map.set('text', statusToTextMentions(state, action.status));
       map.set('privacy', privacyPreference(action.status.get('visibility'), state.get('default_privacy')));
       map.set('focusDate', new Date());
@@ -539,6 +547,7 @@ export const composeReducer = (state = initialState, action) => {
     return state.withMutations(map => {
       map.set('text', action.raw_text || unescapeHTML(expandMentions(action.status)));
       map.set('in_reply_to', action.status.get('in_reply_to_id'));
+      map.set('local_only', !!action.status.get('local_only'));
       map.set('privacy', action.status.get('visibility'));
       map.set('media_attachments', action.status.get('media_attachments').map((media) => media.set('unattached', true)));
       map.set('focusDate', new Date());
@@ -620,6 +629,8 @@ export const composeReducer = (state = initialState, action) => {
     return state.update('poll', poll => poll.set('expires_in', action.expiresIn).set('multiple', action.isMultiple));
   case COMPOSE_CONTENT_TYPE_CHANGE:
     return state.set('content_type', action.value);
+  case COMPOSE_LOCAL_ONLY_CHANGE:
+    return state.get('local_only_locked') ? state : state.set('local_only', action.value);
   case COMPOSE_EXPIRATION_CHANGE:
     return state.set('expires_in', action.value);
   case COMPOSE_LANGUAGE_CHANGE:
