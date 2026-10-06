@@ -41,6 +41,7 @@ class PostStatusService < BaseService
   # @option [String] :spoiler_text
   # @option [String] :language
   # @option [String] :scheduled_at
+  # @option [Integer] :expires_in Optional, seconds until the post deletes itself (one of `Status::ALLOWED_EXPIRATIONS`)
   # @option [Hash] :poll Optional poll to attach
   # @option [Enumerable] :media_ids Optional array of media IDs to attach
   # @option [Doorkeeper::Application] :application
@@ -87,6 +88,7 @@ class PostStatusService < BaseService
     @visibility   = :private if @quoted_status&.private_visibility? && %i(public unlisted).include?(@visibility&.to_sym)
     @scheduled_at = @options[:scheduled_at]&.to_datetime
     @scheduled_at = nil if scheduled_in_the_past?
+    @expires_in   = validated_expires_in
   rescue ArgumentError
     raise ActiveRecord::RecordInvalid
   end
@@ -177,6 +179,7 @@ class PostStatusService < BaseService
     process_email_subscriptions!
     ActivityPub::DistributionWorker.perform_async(@status.id)
     PollExpirationNotifyWorker.perform_at(@status.poll.expires_at, @status.poll.id) if @status.poll
+    StatusExpirationWorker.perform_at(@status.expires_at, @status.id) if @status.expires?
     ActivityPub::QuoteRequestWorker.perform_async(@status.quote.id) if @status.quote&.quoted_status.present? && !@status.quote&.quoted_status&.local?
   end
 
@@ -221,6 +224,15 @@ class PostStatusService < BaseService
 
   def scheduled?
     @scheduled_at.present?
+  end
+
+  def validated_expires_in
+    return if @options[:expires_in].blank?
+
+    expires_in = Integer(@options[:expires_in], exception: false)
+    raise Mastodon::ValidationError, I18n.t('statuses.errors.invalid_expiration') unless Status::ALLOWED_EXPIRATIONS.include?(expires_in)
+
+    expires_in
   end
 
   def idempotency_key
@@ -280,6 +292,7 @@ class PostStatusService < BaseService
       content_type: @options[:content_type],
       rate_limit: @options[:with_rate_limit],
       quote_approval_policy: @options[:quote_approval_policy],
+      expires_at: @expires_in&.seconds&.from_now,
     }.compact
   end
 
