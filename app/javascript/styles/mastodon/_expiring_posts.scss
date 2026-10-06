@@ -1,0 +1,18 @@
+// Self-destructing posts (bolha): time-left indicator next to the timestamp.
+// Markup: app/javascript/mastodon/components/status/expires_at.tsx
+.status__expires-at {
+  white-space: nowrap;
+  margin-inline-start: 8px;
+  text-decoration: none;
+
+  .icon {
+    width: 1em;
+    height: 1em;
+    margin-bottom: -2px;
+    margin-inline-end: 2px;
+  }
+}
+
+.detailed-status__meta .status__expires-at {
+  margin-inline-start: 0;
+}
