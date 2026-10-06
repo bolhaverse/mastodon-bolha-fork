@@ -99,6 +99,7 @@ export interface ApiStatusJSON {
   quotes_count: number;
   edited_at?: string;
   expires_at?: string;
+  local_only?: boolean;
 
   favourited?: boolean;
   reblogged?: boolean;

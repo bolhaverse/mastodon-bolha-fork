@@ -589,7 +589,7 @@ class Status extends ImmutablePureComponent {
               <NavigationFocusTarget
                 as='div'
                 focusTargetName={FOCUS_TARGET.POST}
-                className={classNames('focusable', 'detailed-status__wrapper', `detailed-status__wrapper-${status.get('visibility')}`)}
+                className={classNames('focusable', 'detailed-status__wrapper', `detailed-status__wrapper-${status.get('visibility')}`, { 'detailed-status__wrapper--local-only': !!status.get('local_only'), 'detailed-status__wrapper--expiring': !!status.get('expires_at') })}
                 tabIndex={0}
                 aria-label={textForScreenReader({intl, status})} ref={this.setStatusRef}
               >
