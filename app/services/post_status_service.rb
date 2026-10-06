@@ -41,6 +41,7 @@ class PostStatusService < BaseService
   # @option [String] :spoiler_text
   # @option [String] :language
   # @option [String] :scheduled_at
+  # @option [Boolean] :local_only Optional, keep the post on this server (never federated)
   # @option [Integer] :expires_in Optional, seconds until the post deletes itself (one of `Status::ALLOWED_EXPIRATIONS`)
   # @option [Hash] :poll Optional poll to attach
   # @option [Enumerable] :media_ids Optional array of media IDs to attach
@@ -177,7 +178,7 @@ class PostStatusService < BaseService
     LinkCrawlWorker.perform_async(@status.id)
     DistributionWorker.perform_async(@status.id)
     process_email_subscriptions!
-    ActivityPub::DistributionWorker.perform_async(@status.id)
+    ActivityPub::DistributionWorker.perform_async(@status.id) unless @status.local_only?
     PollExpirationNotifyWorker.perform_at(@status.poll.expires_at, @status.poll.id) if @status.poll
     StatusExpirationWorker.perform_at(@status.expires_at, @status.id) if @status.expires?
     ActivityPub::QuoteRequestWorker.perform_async(@status.quote.id) if @status.quote&.quoted_status.present? && !@status.quote&.quoted_status&.local?
@@ -224,6 +225,14 @@ class PostStatusService < BaseService
 
   def scheduled?
     @scheduled_at.present?
+  end
+
+  def local_only_option
+    # Quoting a local-only post must not leak a reference to it
+    return true if @quoted_status&.local_only?
+    return if @options[:local_only].nil?
+
+    ActiveModel::Type::Boolean.new.cast(@options[:local_only])
   end
 
   def validated_expires_in
@@ -293,6 +302,7 @@ class PostStatusService < BaseService
       rate_limit: @options[:with_rate_limit],
       quote_approval_policy: @options[:quote_approval_policy],
       expires_at: @expires_in&.seconds&.from_now,
+      local_only: local_only_option,
     }.compact
   end
 
