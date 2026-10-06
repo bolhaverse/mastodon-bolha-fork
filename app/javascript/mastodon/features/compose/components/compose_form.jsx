@@ -24,6 +24,7 @@ import UploadButtonContainer from '../containers/upload_button_container';
 import { countableText } from '../util/counter';
 
 import { CharacterCounter } from './character_counter';
+import { ExpirationButton } from './expiration_button';
 import { EditIndicator } from './edit_indicator';
 import { LanguageDropdown } from './language_dropdown';
 import { NavigationBar } from './navigation_bar';
@@ -327,6 +328,7 @@ class ComposeForm extends ImmutablePureComponent {
                 <UploadButtonContainer />
                 <PollButtonContainer />
                 <MarkdownButtonContainer />
+                <ExpirationButton disabled={this.props.isEditing} />
                 <SpoilerButtonContainer />
                 <EmojiPickerDropdown onPickEmoji={this.handleEmojiPick} />
                 <CharacterCounter max={maxChars} text={this.getFulltextForCharacterCounting()} />

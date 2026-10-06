@@ -27,6 +27,7 @@ import MediaGallery from 'mastodon/components/media_gallery';
 import { PictureInPicturePlaceholder } from 'mastodon/components/picture_in_picture_placeholder';
 import StatusContent from 'mastodon/components/status_content';
 import { QuotedStatus } from 'mastodon/components/status_quoted';
+import { StatusExpiresAt } from 'mastodon/components/status/expires_at';
 import { VisibilityIcon } from 'mastodon/components/visibility_icon';
 import { Audio } from 'mastodon/features/audio';
 import { CollectionPreviewCard } from 'mastodon/features/collections/components/collection_preview_card';
@@ -519,6 +520,14 @@ export const DetailedStatus: React.FC<{
             {visibilityLink}
             {applicationLink}
           </div>
+
+          {status.get('expires_at') && (
+            <div className='detailed-status__meta__line'>
+              <StatusExpiresAt
+                expiresAt={status.get('expires_at') as string}
+              />
+            </div>
+          )}
 
           {status.get('edited_at') && (
             <div className='detailed-status__meta__line'>
