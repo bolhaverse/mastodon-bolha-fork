@@ -7,6 +7,7 @@
 #  id                           :bigint(8)        not null, primary key
 #  deleted_at                   :datetime
 #  edited_at                    :datetime
+#  expires_at                   :datetime
 #  fetched_replies_at           :datetime
 #  language                     :string
 #  local                        :boolean
@@ -34,6 +35,7 @@
 class Status < ApplicationRecord
   include Cacheable
   include Discard::Model
+  include Status::ExpirationConcern
   include Paginable
   include RateLimitable
   include Status::FaspConcern
