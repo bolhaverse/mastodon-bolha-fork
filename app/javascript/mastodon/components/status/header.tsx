@@ -16,6 +16,8 @@ import { LinkedDisplayName } from '../display_name';
 import { RelativeTimestamp } from '../relative_timestamp';
 import { VisibilityIcon } from '../visibility_icon';
 
+import { StatusExpiresAt } from './expires_at';
+
 export interface StatusHeaderProps {
   statusId: string;
   account?: Account | AccountShapeFull;
@@ -76,6 +78,9 @@ export const StatusHeader: FC<StatusHeaderProps> = ({
         </span>
         <RelativeTimestamp timestamp={status.created_at} />
         {editedAt && <StatusEditedAt editedAt={editedAt} />}
+        {status.expires_at && (
+          <StatusExpiresAt expiresAt={status.expires_at} />
+        )}
       </Link>
 
       {contentAfterDate}
