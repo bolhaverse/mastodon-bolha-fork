@@ -8,6 +8,8 @@ import ImmutablePropTypes from 'react-immutable-proptypes';
 import ImmutablePureComponent from 'react-immutable-pure-component';
 
 import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?react';
+import HourglassIcon from '@/material-icons/400-24px/hourglass.svg?react';
+import PublicOffIcon from '@/material-icons/400-24px/public_off.svg?react';
 import RepeatIcon from '@/material-icons/400-24px/repeat.svg?react';
 import { Hotkeys } from 'mastodon/components/hotkeys';
 import { ContentWarning } from 'mastodon/components/content_warning';
@@ -459,6 +461,26 @@ class Status extends ImmutablePureComponent {
       );
     }
 
+    // bolha: local-only and self-destructing posts get a label on top and a tinted background
+    const localOnly = !!status.get('local_only');
+    const expiring = !!status.get('expires_at');
+    const marks = (localOnly || expiring) && (
+      <div className='status__prepend status__prepend--marks'>
+        {localOnly && (
+          <span className='status__mark status__mark--local-only'>
+            <Icon id='public-off' icon={PublicOffIcon} />
+            <FormattedMessage id='status.local_only_indicator' defaultMessage='Local-only' />
+          </span>
+        )}
+        {expiring && (
+          <span className='status__mark status__mark--expiring'>
+            <Icon id='hourglass' icon={HourglassIcon} />
+            <FormattedMessage id='status.expiring_indicator' defaultMessage='Self-destructing' />
+          </span>
+        )}
+      </div>
+    );
+
     const expanded = (!matchedFilters || this.state.showDespiteFilter) && (!status.get('hidden') || status.get('spoiler_text').length === 0);
 
     if (hidden) {
@@ -591,7 +613,8 @@ class Status extends ImmutablePureComponent {
 
     return (
       <Hotkeys handlers={handlers} focusable={!unfocusable}>
-        <div className={classNames('status__wrapper', `status__wrapper-${status.get('visibility')}`, { 'status__wrapper-reply': !!status.get('in_reply_to_id'), 'status__wrapper--in-thread': !!rootId, unread, focusable: !this.props.muted })} tabIndex={this.props.muted || unfocusable ? null : 0} data-featured={featured ? 'true' : null} aria-label={textForScreenReader({intl, status, rebloggedByText, isQuote: isQuotedPost})} ref={this.handleRef} data-nosnippet={status.getIn(['account', 'noindex'], true) || undefined}>
+        <div className={classNames('status__wrapper', `status__wrapper-${status.get('visibility')}`, { 'status__wrapper-reply': !!status.get('in_reply_to_id'), 'status__wrapper--local-only': localOnly, 'status__wrapper--expiring': expiring, 'status__wrapper--in-thread': !!rootId, unread, focusable: !this.props.muted })} tabIndex={this.props.muted || unfocusable ? null : 0} data-featured={featured ? 'true' : null} aria-label={textForScreenReader({intl, status, rebloggedByText, isQuote: isQuotedPost})} ref={this.handleRef} data-nosnippet={status.getIn(['account', 'noindex'], true) || undefined}>
+          {!skipPrepend && marks}
           {!skipPrepend && prepend}
 
           <div

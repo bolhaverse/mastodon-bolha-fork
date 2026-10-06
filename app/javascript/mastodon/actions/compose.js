@@ -63,6 +63,7 @@ export const COMPOSE_COMPOSING_CHANGE    = 'COMPOSE_COMPOSING_CHANGE';
 export const COMPOSE_LANGUAGE_CHANGE     = 'COMPOSE_LANGUAGE_CHANGE';
 export const COMPOSE_CONTENT_TYPE_CHANGE = 'COMPOSE_CONTENT_TYPE_CHANGE';
 export const COMPOSE_EXPIRATION_CHANGE = 'COMPOSE_EXPIRATION_CHANGE';
+export const COMPOSE_LOCAL_ONLY_CHANGE = 'COMPOSE_LOCAL_ONLY_CHANGE';
 
 export const COMPOSE_EMOJI_INSERT = 'COMPOSE_EMOJI_INSERT';
 
@@ -123,6 +124,13 @@ export function changeCompose(text) {
 export function changeComposeContentType(value) {
   return {
     type: COMPOSE_CONTENT_TYPE_CHANGE,
+    value,
+  };
+}
+
+export function changeComposeLocalOnly(value) {
+  return {
+    type: COMPOSE_LOCAL_ONLY_CHANGE,
     value,
   };
 }
@@ -265,6 +273,7 @@ export function submitCompose(successCallback) {
         language: getState().getIn(['compose', 'language']),
         content_type: getState().getIn(['compose', 'content_type']),
         expires_in: statusId === null ? (getState().getIn(['compose', 'expires_in']) ?? undefined) : undefined,
+        local_only: statusId === null ? (getState().getIn(['compose', 'local_only']) || undefined) : undefined,
         quoted_status_id: getState().getIn(['compose', 'quoted_status_id']),
         quote_approval_policy: visibility === 'private' || visibility === 'direct' ? 'nobody' : getState().getIn(['compose', 'quote_policy']),
       },

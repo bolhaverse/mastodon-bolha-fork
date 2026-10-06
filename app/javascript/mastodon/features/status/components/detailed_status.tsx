@@ -521,6 +521,15 @@ export const DetailedStatus: React.FC<{
             {applicationLink}
           </div>
 
+          {status.get('local_only') && (
+            <div className='detailed-status__meta__line status__mark--local-only'>
+              <FormattedMessage
+                id='status.local_only'
+                defaultMessage='Local-only: visible only to accounts on this server'
+              />
+            </div>
+          )}
+
           {status.get('expires_at') && (
             <div className='detailed-status__meta__line'>
               <StatusExpiresAt
