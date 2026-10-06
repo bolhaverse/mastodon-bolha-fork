@@ -692,6 +692,13 @@ const startServer = async () => {
 
       const { event, payload } = message;
 
+      // bolha: local-only posts are only sent to logged-in accounts, and never
+      // through the federated timeline
+      if ((event === 'update' || event === 'status.update') && payload.local_only &&
+          (!req.accountId || channelIds.some(id => /^timeline:public(:remote)?(:media)?$/.test(id)))) {
+        return;
+      }
+
       // Streaming only needs to apply filtering to some channels and only to
       // some events. This is because majority of the filtering happens on the
       // Ruby on Rails side when producing the event for streaming.
