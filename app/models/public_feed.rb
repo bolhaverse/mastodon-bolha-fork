@@ -23,6 +23,7 @@ class PublicFeed
 
     scope = public_scope
 
+    scope.merge!(without_local_only_scope) unless allow_local_only?
     scope.merge!(without_replies_scope) unless with_replies?
     scope.merge!(without_reblogs_scope) unless with_reblogs?
     scope.merge!(local_only_scope) if local_only?
@@ -37,6 +38,20 @@ class PublicFeed
   private
 
   attr_reader :account, :options
+
+  # Local-only posts show up only in the local timeline, and only for
+  # accounts of this server
+  def allow_local_only?
+    local_account? && local_only?
+  end
+
+  def local_account?
+    account&.local?
+  end
+
+  def without_local_only_scope
+    Status.not_local_only
+  end
 
   def incompatible_feed_settings?
     (local_only? && !user_has_access_to_feed?(local_feed_setting)) || (remote_only? && !user_has_access_to_feed?(remote_feed_setting))

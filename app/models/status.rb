@@ -11,6 +11,7 @@
 #  fetched_replies_at           :datetime
 #  language                     :string
 #  local                        :boolean
+#  local_only                   :boolean
 #  ordered_media_attachment_ids :bigint(8)        is an Array
 #  quote_approval_policy        :integer          default(0), not null
 #  reply                        :boolean          default(FALSE), not null
@@ -36,6 +37,7 @@ class Status < ApplicationRecord
   include Cacheable
   include Discard::Model
   include Status::ExpirationConcern
+  include Status::LocalOnlyConcern
   include Paginable
   include RateLimitable
   include Status::FaspConcern

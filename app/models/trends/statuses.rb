@@ -99,6 +99,7 @@ class Trends::Statuses < Trends::Base
 
   def opted_into_trends?(status)
     status.public_visibility? &&
+      !status.local_only? &&
       status.account.discoverable? &&
       !status.account.silenced?
   end
