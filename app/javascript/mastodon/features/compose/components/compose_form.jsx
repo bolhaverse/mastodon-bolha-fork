@@ -25,6 +25,7 @@ import { countableText } from '../util/counter';
 
 import { CharacterCounter } from './character_counter';
 import { ExpirationButton } from './expiration_button';
+import { LocalOnlyButton } from './local_only_button';
 import { EditIndicator } from './edit_indicator';
 import { LanguageDropdown } from './language_dropdown';
 import { NavigationBar } from './navigation_bar';
@@ -329,6 +330,7 @@ class ComposeForm extends ImmutablePureComponent {
                 <PollButtonContainer />
                 <MarkdownButtonContainer />
                 <ExpirationButton disabled={this.props.isEditing} />
+                <LocalOnlyButton disabled={this.props.isEditing || undefined} />
                 <SpoilerButtonContainer />
                 <EmojiPickerDropdown onPickEmoji={this.handleEmojiPick} />
                 <CharacterCounter max={maxChars} text={this.getFulltextForCharacterCounting()} />

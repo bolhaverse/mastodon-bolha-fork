@@ -1,0 +1,115 @@
+// Post marks (bolha): local-only and self-destructing posts stand out in the
+// timeline the way private mentions do, each with its own tint. A post with
+// two marks blends both tints. The "softest" tokens are dark tints in dark
+// themes and pastels in light ones, so the text keeps its contrast.
+// Markup: app/javascript/mastodon/components/status.jsx
+// Explicit hues instead of the theme's warning/error "softest" tokens: in the
+// dark theme those are a brown and a dark red that look the same.
+$local-only-bg: color-mix(in srgb, #facc15 20%, var(--color-bg-primary));
+$expiring-bg: color-mix(in srgb, #ef4444 20%, var(--color-bg-primary));
+
+.status__wrapper--local-only {
+  background: $local-only-bg;
+}
+
+.status__wrapper--expiring {
+  background: $expiring-bg;
+}
+
+.status__wrapper--local-only.status__wrapper--expiring {
+  background: linear-gradient(
+    90deg,
+    $local-only-bg,
+    $expiring-bg
+  );
+}
+
+.status__wrapper-direct.status__wrapper--expiring {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-brand-softest),
+    $expiring-bg
+  );
+}
+
+.detailed-status__wrapper--local-only {
+  .detailed-status,
+  .detailed-status__action-bar {
+    background: $local-only-bg;
+  }
+}
+
+.detailed-status__wrapper--expiring {
+  .detailed-status,
+  .detailed-status__action-bar {
+    background: $expiring-bg;
+  }
+}
+
+.detailed-status__wrapper--local-only.detailed-status__wrapper--expiring {
+  .detailed-status,
+  .detailed-status__action-bar {
+    background: linear-gradient(
+      90deg,
+      $local-only-bg,
+      $expiring-bg
+    );
+  }
+}
+
+.status__prepend--marks {
+  gap: 16px;
+}
+
+.status__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 6px;
+  }
+
+  &--local-only {
+    color: color-mix(in srgb, #facc15 75%, var(--color-text-primary));
+  }
+
+  &--expiring {
+    color: var(--color-text-error);
+  }
+}
+
+// Tangerine UI paints posts from --color-post-bg (a single colour), so a post
+// with two marks gets the blend of both tints instead of a gradient.
+.app-body .status__wrapper.status__wrapper--local-only {
+  --color-post-bg: color-mix(in srgb, #e5a50a, var(--color-content-bg) 88%);
+}
+
+.app-body .status__wrapper.status__wrapper--expiring {
+  --color-post-bg: color-mix(in srgb, #e01b24, var(--color-content-bg) 88%);
+}
+
+.app-body .status__wrapper.status__wrapper--local-only.status__wrapper--expiring {
+  // Keep the gradient: let the avatar ring and the timestamp show it through
+  // instead of painting a flat colour over it
+  --color-post-bg: transparent;
+}
+
+// Tangerine turns the label row into a grey pill and mutes its text
+.app-body .status__prepend.status__prepend--marks {
+  gap: 12px;
+
+  > .status__mark--local-only {
+    color: color-mix(in srgb, #facc15 70%, var(--color-content-fg));
+  }
+
+  > .status__mark--expiring {
+    color: color-mix(in srgb, #ef4444 70%, var(--color-content-fg));
+  }
+
+  .icon {
+    margin-inline-end: 4px;
+  }
+}
