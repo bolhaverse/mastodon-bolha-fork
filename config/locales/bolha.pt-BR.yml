@@ -1,0 +1,5 @@
+---
+pt-BR:
+  statuses:
+    errors:
+      invalid_expiration: Expiração inválida, use 15 ou 30 minutos, ou 1, 2, 4, 6, 12 ou 24 horas
