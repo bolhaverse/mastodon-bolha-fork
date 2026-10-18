@@ -5,7 +5,7 @@
 // Markup: app/javascript/mastodon/components/status.jsx
 // Explicit hues instead of the theme's warning/error "softest" tokens: in the
 // dark theme those are a brown and a dark red that look the same.
-$local-only-bg: color-mix(in srgb, #facc15 20%, var(--color-bg-primary));
+$local-only-bg: color-mix(in srgb, #22c55e 18%, var(--color-bg-primary));
 $expiring-bg: color-mix(in srgb, #ef4444 20%, var(--color-bg-primary));
 
 .status__wrapper--local-only {
@@ -30,6 +30,39 @@ $expiring-bg: color-mix(in srgb, #ef4444 20%, var(--color-bg-primary));
     var(--color-bg-brand-softest),
     $expiring-bg
   );
+}
+
+// In notifications the tint covers the whole notification (header included),
+// like private mentions, and the post inside it stays transparent
+.notification-ungrouped--local-only {
+  background: $local-only-bg;
+}
+
+.notification-ungrouped--expiring {
+  background: $expiring-bg;
+}
+
+.notification-ungrouped--local-only.notification-ungrouped--expiring {
+  background: linear-gradient(
+    90deg,
+    $local-only-bg,
+    $expiring-bg
+  );
+}
+
+.notification-ungrouped--direct.notification-ungrouped--expiring {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-brand-softest),
+    $expiring-bg
+  );
+}
+
+// :where() keeps this at the specificity of the rules above, so Tangerine's
+// own .app-body .status__wrapper painting still wins over it
+.notification-ungrouped
+  .status__wrapper:where(.status__wrapper--local-only, .status__wrapper--expiring) {
+  background: none;
 }
 
 .detailed-status__wrapper--local-only {
@@ -73,7 +106,7 @@ $expiring-bg: color-mix(in srgb, #ef4444 20%, var(--color-bg-primary));
   }
 
   &--local-only {
-    color: color-mix(in srgb, #facc15 75%, var(--color-text-primary));
+    color: color-mix(in srgb, #4ade80 75%, var(--color-text-primary));
   }
 
   &--expiring {
@@ -83,15 +116,22 @@ $expiring-bg: color-mix(in srgb, #ef4444 20%, var(--color-bg-primary));
 
 // Tangerine UI paints posts from --color-post-bg (a single colour), so a post
 // with two marks gets the blend of both tints instead of a gradient.
-.app-body .status__wrapper.status__wrapper--local-only {
-  --color-post-bg: color-mix(in srgb, #e5a50a, var(--color-content-bg) 88%);
+// In notifications the header gets the same tint, as Tangerine does for
+// private mentions.
+.app-body .status__wrapper.status__wrapper--local-only,
+.app-body .notification-ungrouped--local-only .notification-ungrouped__header {
+  --color-post-bg: color-mix(in srgb, #2ec27e, var(--color-content-bg) 86%);
 }
 
-.app-body .status__wrapper.status__wrapper--expiring {
+.app-body .status__wrapper.status__wrapper--expiring,
+.app-body .notification-ungrouped--expiring .notification-ungrouped__header {
   --color-post-bg: color-mix(in srgb, #e01b24, var(--color-content-bg) 88%);
 }
 
-.app-body .status__wrapper.status__wrapper--local-only.status__wrapper--expiring {
+.app-body .status__wrapper.status__wrapper--local-only.status__wrapper--expiring,
+.app-body
+  .notification-ungrouped--local-only.notification-ungrouped--expiring
+  .notification-ungrouped__header {
   // Keep the gradient: let the avatar ring and the timestamp show it through
   // instead of painting a flat colour over it
   --color-post-bg: transparent;
@@ -102,7 +142,7 @@ $expiring-bg: color-mix(in srgb, #ef4444 20%, var(--color-bg-primary));
   gap: 12px;
 
   > .status__mark--local-only {
-    color: color-mix(in srgb, #facc15 70%, var(--color-content-fg));
+    color: color-mix(in srgb, #4ade80 70%, var(--color-content-fg));
   }
 
   > .status__mark--expiring {
