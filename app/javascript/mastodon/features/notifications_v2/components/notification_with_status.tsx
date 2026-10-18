@@ -55,6 +55,15 @@ export const NotificationWithStatus: React.FC<{
     (state) => state.statuses.getIn([statusId, 'visibility']) === 'direct',
   );
 
+  // bolha: tint the whole notification for marked posts, like private mentions
+  const isLocalOnly = useAppSelector(
+    (state) => !!state.statuses.getIn([statusId, 'local_only']),
+  );
+
+  const isExpiring = useAppSelector(
+    (state) => !!state.statuses.getIn([statusId, 'expires_at']),
+  );
+
   const isFiltered = useAppSelector(
     (state) =>
       statusId &&
@@ -97,6 +106,8 @@ export const NotificationWithStatus: React.FC<{
           {
             'notification-ungrouped--unread': unread,
             'notification-ungrouped--direct': isPrivateMention,
+            'notification-ungrouped--local-only': isLocalOnly,
+            'notification-ungrouped--expiring': isExpiring,
           },
         )}
         tabIndex={0}
