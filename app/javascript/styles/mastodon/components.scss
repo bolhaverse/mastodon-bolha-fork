@@ -1407,7 +1407,7 @@ body > [data-popover-placement] {
 }
 
 .status__content.status__content--collapsed {
-  max-height: 22px * 15; // 15 lines is roughly above 500 characters
+  max-height: 22px * 25; // bolha: 25 linhas visiveis quando recolhido (era 15)
 }
 
 .status__content__read-more-button,
