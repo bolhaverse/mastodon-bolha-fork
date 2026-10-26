@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class StatusPinValidator < ActiveModel::Validator
-  PIN_LIMIT = 5
+  PIN_LIMIT = 12 # bolha: 12, como os outros limites da bolha (oficial: 5)
 
   def validate(pin)
     pin.errors.add(:base, I18n.t('statuses.pin_errors.reblog')) if pin.status.reblog?
