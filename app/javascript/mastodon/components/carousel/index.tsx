@@ -97,7 +97,17 @@ export const Carousel = <
 
         const slide = wrapperElement?.children[newIndex];
         if (slide) {
-          setCurrentSlideHeight(slide.scrollHeight);
+          // Cap at the slide max-height (e.g. 50vh on announcements), otherwise
+          // a clipped slide leaves blank space below it.
+          const maxHeight =
+            slide instanceof HTMLElement
+              ? parseFloat(getComputedStyle(slide).maxHeight)
+              : NaN;
+          setCurrentSlideHeight(
+            Number.isFinite(maxHeight)
+              ? Math.min(slide.scrollHeight, maxHeight)
+              : slide.scrollHeight,
+          );
           if (slide instanceof HTMLElement) {
             onChangeSlide?.(newIndex, slide);
           }
