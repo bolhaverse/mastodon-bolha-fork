@@ -1317,6 +1317,7 @@ body > [data-popover-placement] {
 .announcements__content {
   overflow-wrap: break-word;
   overflow-y: auto;
+  min-height: 0;
 
   .emojione {
     width: 20px;
@@ -8555,6 +8556,7 @@ noscript {
     font-weight: 400;
     max-height: 50vh;
     overflow: hidden;
+    display: flex;
     flex-direction: column;
   }
 
