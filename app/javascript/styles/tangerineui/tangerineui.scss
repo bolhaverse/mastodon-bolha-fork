@@ -7771,11 +7771,11 @@ a:is(.active,
     border-right: 1px solid var(--color-lines);
     border-bottom: 1px solid var(--color-lines);
 }
-.app-body .announcements__item strong {
+.app-body .announcements__slide strong {
     font-weight: 800;
     color: var(--color-content-fg-bold);
 }
-.app-body .announcements__item__unread {
+.app-body .announcements__unread {
     color: var(--color-accent);
     background-color: var(--color-accent);
 }
@@ -7812,8 +7812,8 @@ a:is(.active,
     color: var(--color-accent-fg);
 }
 .app-body .reactions-bar .emoji-button,
-.app-body .announcements__item__content a.unhandled-link,
-.app-body .announcements__item__content a {
+.app-body .announcements__content a.unhandled-link,
+.app-body .announcements__content a {
     color: var(--color-accent);
 }
 .app-body .announcements .emoji-button {
