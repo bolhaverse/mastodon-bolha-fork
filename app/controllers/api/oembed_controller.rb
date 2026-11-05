@@ -17,7 +17,8 @@ class Api::OEmbedController < Api::BaseController
   end
 
   def require_public_status!
-    not_found if @status.hidden?
+    # Local-only posts are visible only to logged-in local accounts; an embed is for anyone.
+    not_found if @status.hidden? || @status.local_only?
   end
 
   def status_finder
