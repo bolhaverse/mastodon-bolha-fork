@@ -16,6 +16,7 @@ import { LinkedDisplayName } from '../display_name';
 import { RelativeTimestamp } from '../relative_timestamp';
 import { VisibilityIcon } from '../visibility_icon';
 
+import { StatusExactTime } from './exact_time';
 import { StatusExpiresAt } from './expires_at';
 
 export interface StatusHeaderProps {
@@ -73,6 +74,7 @@ export const StatusHeader: FC<StatusHeaderProps> = ({
         to={`/@${statusAccount.acct}/${status.id}`}
         className='status__relative-time'
       >
+        <StatusExactTime timestamp={status.created_at} />
         <span className='status__visibility-icon'>
           <VisibilityIcon visibility={status.visibility} />
         </span>

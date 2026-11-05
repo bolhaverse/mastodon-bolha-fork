@@ -1268,6 +1268,8 @@
   "status.edited": "Last edited {date}",
   "status.edited_x_times": "Edited {count, plural, one {{count} time} other {{count} times}}",
   "status.embed": "Get embed code",
+  "status.exact_time.today": "today {time}",
+  "status.exact_time.yesterday": "yesterday {time}",
   "status.expires": "Deletes itself on {date}",
   "status.expires.hours": "{number}h",
   "status.expires.minutes": "{number}m",

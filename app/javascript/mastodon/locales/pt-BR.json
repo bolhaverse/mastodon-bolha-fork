@@ -1268,6 +1268,8 @@
   "status.edited": "Última edição em {date}",
   "status.edited_x_times": "Editado {count, plural, one {{count} hora} other {{count} vezes}}",
   "status.embed": "Obter código de incorporação",
+  "status.exact_time.today": "hoje {time}",
+  "status.exact_time.yesterday": "ontem {time}",
   "status.expires": "Será apagado em {date}",
   "status.expires.hours": "{number}h",
   "status.expires.minutes": "{number}min",

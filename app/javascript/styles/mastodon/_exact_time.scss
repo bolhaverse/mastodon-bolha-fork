@@ -1,0 +1,34 @@
+// Exact post time (bolha): "today 02:03" on top, visibility + relative time below.
+// Markup: app/javascript/mastodon/components/status/exact_time.tsx
+// Selectors carry .status__info so they win over the TangerineUI themes, which
+// give .status__relative-time a fixed 22px height and dim every child.
+.status__exact-time {
+  display: block;
+  flex-basis: 100%;
+  order: 0;
+  text-align: end;
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 20px;
+  color: inherit; // full strength; the relative time below keeps the theme dimming
+}
+
+.status__info .status__relative-time:has(.status__exact-time) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  height: auto;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: end;
+}
+
+.app-body .status__info .status__relative-time:has(.status__exact-time) {
+  height: auto;
+}
+
+.app-body .status__info .status__relative-time > .status__exact-time {
+  opacity: 1;
+  order: 0;
+}
