@@ -1,0 +1,22 @@
+// Colored visibility icons (bolha), after glitch-soc's "hicolor privacy icons":
+// public blue, quiet public green, followers amber, mentioned people red.
+// Lighter shades than glitch-soc's so they read on the dark themes too.
+// Markup: app/javascript/mastodon/components/visibility_icon.tsx (svg.icon-<id>).
+$bolha-visibility-colors: (
+  globe: #42a5f5,
+  unlock: #66bb6a,
+  lock: #ffb300,
+  at: #ef5350,
+);
+
+@each $id, $color in $bolha-visibility-colors {
+  .status__visibility-icon .icon-#{$id},
+  .status__visibility-icon.icon-#{$id} {
+    color: $color;
+  }
+}
+
+// TangerineUI dims everything in the timestamp box to 60%; keep the color legible.
+.app-body .status__info .status__relative-time > .status__visibility-icon {
+  opacity: 1;
+}
