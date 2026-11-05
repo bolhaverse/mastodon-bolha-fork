@@ -9,6 +9,18 @@
   color: inherit; // full strength; the relative time below keeps the theme dimming
 }
 
+// Anchor: the exact time is positioned absolutely against .status__relative-time.
+// The TangerineUI skins make that element `position: absolute`, so it already is a
+// positioning context there; the stock DEFAULT Mastodon skin leaves it static, which
+// let the absolute exact time escape to the nearest positioned ancestor and land in
+// the post FOOTER (advanced UI). Assert a positioning context here at LOW specificity
+// (plain `.app-body .status__relative-time`): on TangerineUI the theme layer's own
+// `position: absolute` is loaded afterwards at equal specificity and still wins; on the
+// default skin this is the only rule, so the exact time stays anchored in the header.
+.app-body .status__relative-time {
+  position: relative;
+}
+
 // TangerineUI (.app-body) makes .status__relative-time `position: absolute` with a
 // fixed 22px height and a solid ::after background box (var(--color-post-bg)) of
 // height: 100%, used to mask the header behind the top-right time. If that element
