@@ -21,11 +21,11 @@ RSpec.describe 'API OEmbed' do
       end
     end
 
-    context when status is local-only do
+    context 'when status is local-only' do
       let(:status) { Fabricate(:status, visibility: :public, local_only: true) }
 
-      it returns not found do
-        get /api/oembed, params: { url: short_account_status_url(status.account, status) }
+      it 'returns not found' do
+        get '/api/oembed', params: { url: short_account_status_url(status.account, status) }
 
         expect(response)
           .to have_http_status(404)
