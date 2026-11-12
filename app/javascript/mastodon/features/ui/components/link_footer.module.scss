@@ -63,3 +63,46 @@
 .version {
   white-space: nowrap;
 }
+
+// bolha: the "Bolha Custom Release" card, linking to custom.bolha.us. Mastodon's brand tokens,
+// so it follows whatever theme is on (the Bolha UI themes map them to their accent).
+.bolhaCard {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-brand-soft, var(--color-border-primary));
+  border-radius: 12px;
+  background: var(--color-bg-brand-softest);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  text-align: start;
+
+  &:hover,
+  &:focus {
+    border-color: var(--color-border-brand);
+  }
+}
+
+.bolhaDot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--color-text-brand);
+}
+
+.bolhaTitle {
+  display: block;
+  color: var(--color-text-brand);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bolhaBody {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  line-height: 18px;
+}
