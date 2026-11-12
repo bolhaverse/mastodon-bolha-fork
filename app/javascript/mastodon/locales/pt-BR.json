@@ -753,6 +753,8 @@
   "footer.about_mastodon": "Sobre o Mastodon",
   "footer.about_server": "Sobre {domain}",
   "footer.about_this_server": "Sobre",
+  "footer.bolha_custom.body": "Mastodon {version} com recursos feitos pela comunidade bolha. Veja o que muda",
+  "footer.bolha_custom.title": "Bolha Custom Release",
   "footer.directory": "Diretório de perfis",
   "footer.get_app": "Baixe o app",
   "footer.keyboard_shortcuts": "Atalhos de teclado",

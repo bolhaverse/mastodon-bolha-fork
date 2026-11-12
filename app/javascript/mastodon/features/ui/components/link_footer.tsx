@@ -1,4 +1,4 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Link } from 'react-router-dom';
 
@@ -17,9 +17,40 @@ export const LinkFooter: React.FC<{
   context?: 'default' | 'multi-column' | 'about';
 }> = ({ context = 'default' }) => {
   const multiColumn = context === 'multi-column';
+  const intl = useIntl();
+  // custom.bolha.us explains this build: Portuguese at /, English at /en/.
+  const customUrl = intl.locale.startsWith('pt')
+    ? 'https://custom.bolha.us/'
+    : 'https://custom.bolha.us/en/';
 
   return (
     <footer className={classes.wrapper} data-context={context}>
+      <a
+        className={classes.bolhaCard}
+        href={customUrl}
+        target='_blank'
+        rel='noopener'
+      >
+        <span className={classes.bolhaDot} aria-hidden='true' />
+        <span>
+          <strong className={classes.bolhaTitle}>
+            <FormattedMessage
+              id='footer.bolha_custom.title'
+              defaultMessage='Bolha Custom Release'
+            />
+          </strong>
+          <span className={classes.bolhaBody}>
+            <FormattedMessage
+              id='footer.bolha_custom.body'
+              defaultMessage='Mastodon {version} with features made by the bolha community. See what is different'
+              values={{ version }}
+            />
+            {' →'}
+          </span>
+          {/* Filled in by the Bolha UI theme ('Bolha UI X.Y.Z-BUILD'); empty with other themes. */}
+          <span className={`${classes.bolhaBody} bolha-ui-version`} />
+        </span>
+      </a>
       <section>
         <h2 className={classes.heading}>{`${domain}:`}</h2>
         <ul className={classes.list}>
