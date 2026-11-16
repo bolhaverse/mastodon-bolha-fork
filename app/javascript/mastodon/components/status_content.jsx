@@ -21,8 +21,8 @@ import { HandledLink } from './status/handled_link';
 import { highlightCodeIn } from '../utils/code_highlight';
 import { compareUrls } from '../utils/compare_urls';
 
-// bolha: recolhe so acima de ~50 linhas, para posts de ate ~1200 caracteres aparecerem inteiros.
-const MAX_HEIGHT = 1102; // 22px * 50 (+ 2px padding at the top)
+// bolha: recolhe so acima de ~100 linhas, para posts de ate ~2400 caracteres aparecerem inteiros.
+const MAX_HEIGHT = 2202; // 22px * 100 (+ 2px padding at the top)
 
 /**
  *
