@@ -179,6 +179,45 @@ RSpec.describe MediaAttachment, :attachment_processing do
     it_behaves_like 'static 600x400 image', 'image/jpeg', '.jpeg'
   end
 
+  describe 'png photo (bolha)' do
+    let(:png) do
+      Tempfile.new(['photo', '.png']).tap do |f|
+        image = Vips::Image.black(600, 400, bands: 3).add(128).cast(:uchar)
+        image = image.bandjoin_const([alpha]) unless alpha.nil?
+        image.pngsave(f.path)
+      end
+    end
+    let(:media) { Fabricate(:media_attachment, file: Rack::Test::UploadedFile.new(png.path, 'image/png')) }
+
+    before { stub_const('MediaAttachment::PNG_TO_JPEG_MIN_SIZE', 0) }
+
+    context 'when opaque RGB' do
+      let(:alpha) { nil }
+
+      it_behaves_like 'static 600x400 image', 'image/jpeg', '.jpeg'
+    end
+
+    context 'when RGBA but every pixel is opaque' do
+      let(:alpha) { 255 }
+
+      it_behaves_like 'static 600x400 image', 'image/jpeg', '.jpeg'
+    end
+
+    context 'when it has transparent pixels' do
+      let(:alpha) { 0 }
+
+      it_behaves_like 'static 600x400 image', 'image/png', '.png'
+    end
+
+    context 'when smaller than the threshold' do
+      let(:alpha) { nil }
+
+      before { stub_const('MediaAttachment::PNG_TO_JPEG_MIN_SIZE', 100.megabytes) }
+
+      it_behaves_like 'static 600x400 image', 'image/png', '.png'
+    end
+  end
+
   describe 'base64-encoded image' do
     let(:base64_attachment) { "data:image/jpeg;base64,#{Base64.encode64(attachment_fixture('600x400.jpeg').read)}" }
     let(:media) { Fabricate(:media_attachment, file: base64_attachment) }
