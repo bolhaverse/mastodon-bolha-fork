@@ -74,6 +74,14 @@ class MediaAttachment < ApplicationRecord
   # every pixel is opaque, e.g. screenshots/exports, count as opaque).
   PNG_TO_JPEG_MIN_SIZE = 1.megabyte
 
+  # bolha: local video uploads are capped like PNG photos. H.264/AAC videos used to
+  # be stored as-is (stream copy) whatever their size; every remote server fetches
+  # its own copy, so a 99 MB upload means hundreds of GB of egress. Local videos are
+  # copied only when they are within these limits, otherwise transcoded to at most
+  # LOCAL_VIDEO_MAX_DIMENSION on the long side and LOCAL_VIDEO_MAX_BITRATE in total.
+  LOCAL_VIDEO_MAX_DIMENSION = 1920
+  LOCAL_VIDEO_MAX_BITRATE = 5_500_000 # bits/s, video + audio
+
   BLURHASH_OPTIONS = {
     x_comp: 4,
     y_comp: 4,
