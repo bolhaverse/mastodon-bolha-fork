@@ -78,7 +78,7 @@ class Account < ApplicationRecord
   USERNAME_ONLY_RE = /\A#{USERNAME_RE}\z/i
   USERNAME_LENGTH_LIMIT = 30
   DISPLAY_NAME_LENGTH_LIMIT = 40
-  NOTE_LENGTH_LIMIT = 1200
+  NOTE_LENGTH_LIMIT = ENV.fetch("MAX_NOTE_CHARS", 2400).to_i # bolha: bio 2400 by default; MAX_NOTE_CHARS overrides it per instance
 
   # Hard limits for federated content
   USERNAME_LENGTH_HARD_LIMIT = 2048
