@@ -42,10 +42,18 @@ module Paperclip
       when 'mp4'
         unless eligible_to_passthrough?(metadata)
           size_limit_in_bits = MediaAttachment::VIDEO_LIMIT * 8
-          desired_bitrate = (metadata.width * metadata.height * 30 * BITS_PER_PIXEL).floor
+          width, height = target_dimensions(metadata)
+          desired_bitrate = (width * height * 30 * BITS_PER_PIXEL).floor
           duration = [metadata.duration, 1].max
           maximum_bitrate = (size_limit_in_bits / duration).floor - 192_000 # Leave some space for the audio stream
           bitrate = [desired_bitrate, maximum_bitrate].min
+          bitrate = [bitrate, MediaAttachment::LOCAL_VIDEO_MAX_BITRATE - 192_000].min if local_upload?
+
+          if local_upload? && downscale?(metadata)
+            max = MediaAttachment::LOCAL_VIDEO_MAX_DIMENSION
+            scale = "scale='min(#{max}\\, iw)':'min(#{max}\\, ih)':force_original_aspect_ratio=decrease"
+            @output_options['vf'] = [scale, @output_options['vf']].compact.join(',')
+          end
 
           @output_options['b:v']     = bitrate
           @output_options['maxrate'] = bitrate + 192_000
@@ -112,7 +120,30 @@ module Paperclip
     end
 
     def eligible_to_passthrough?(metadata)
-      @passthrough_options && @passthrough_options[:video_codecs].include?(metadata.video_codec) && @passthrough_options[:audio_codecs].include?(metadata.audio_codec) && @passthrough_options[:colorspaces].include?(metadata.colorspace)
+      @passthrough_options && @passthrough_options[:video_codecs].include?(metadata.video_codec) && @passthrough_options[:audio_codecs].include?(metadata.audio_codec) && @passthrough_options[:colorspaces].include?(metadata.colorspace) && !exceeds_local_limits?(metadata)
+    end
+
+    # bolha: see MediaAttachment::LOCAL_VIDEO_MAX_DIMENSION. Remote media keep the
+    # upstream behaviour (we only cache them, re-encoding would just cost CPU).
+    def local_upload?
+      instance = @attachment&.instance
+      instance.respond_to?(:local?) && instance.local?
+    end
+
+    def downscale?(metadata)
+      [metadata.width.to_i, metadata.height.to_i].max > MediaAttachment::LOCAL_VIDEO_MAX_DIMENSION
+    end
+
+    def exceeds_local_limits?(metadata)
+      local_upload? && (downscale?(metadata) || metadata.bitrate.to_i > MediaAttachment::LOCAL_VIDEO_MAX_BITRATE)
+    end
+
+    def target_dimensions(metadata)
+      width, height = metadata.width.to_i, metadata.height.to_i
+      return [width, height] unless local_upload? && downscale?(metadata)
+
+      ratio = MediaAttachment::LOCAL_VIDEO_MAX_DIMENSION.to_f / [width, height].max
+      [(width * ratio).floor, (height * ratio).floor]
     end
 
     def update_attachment_type(metadata)
