@@ -67,6 +67,13 @@ class MediaAttachment < ApplicationRecord
   VIDEO_CONVERTIBLE_MIME_TYPES = %w(video/webm video/quicktime).freeze
   AUDIO_MIME_TYPES             = %w(audio/wave audio/wav audio/x-wav audio/x-pn-wave audio/vnd.wave audio/ogg audio/vorbis audio/mpeg audio/mp3 audio/webm audio/flac audio/aac audio/m4a audio/x-m4a audio/mp4 audio/3gpp video/x-ms-asf).freeze
 
+  # bolha: photos uploaded as PNG are stored as JPEG (local uploads only).
+  # Every remote server fetches its own copy of each attachment, so an 8 MB PNG
+  # photo turned into tens of GB of egress on 2026-11-15. A PNG is converted when it
+  # is at least this big and has no actually transparent pixel (RGBA PNGs where
+  # every pixel is opaque, e.g. screenshots/exports, count as opaque).
+  PNG_TO_JPEG_MIN_SIZE = 1.megabyte
+
   BLURHASH_OPTIONS = {
     x_comp: 4,
     y_comp: 4,
@@ -227,6 +234,7 @@ class MediaAttachment < ApplicationRecord
   }
 
   attr_accessor :skip_download
+  attr_accessor :bolha_png_photo # memo for MediaAttachment.opaque_png_photo?
 
   def local?
     remote_url.blank?
@@ -332,7 +340,7 @@ class MediaAttachment < ApplicationRecord
     def file_styles(attachment)
       if attachment.instance.file_content_type == 'image/gif' || VIDEO_CONVERTIBLE_MIME_TYPES.include?(attachment.instance.file_content_type)
         VIDEO_CONVERTED_STYLES
-      elsif IMAGE_CONVERTIBLE_MIME_TYPES.include?(attachment.instance.file_content_type)
+      elsif IMAGE_CONVERTIBLE_MIME_TYPES.include?(attachment.instance.file_content_type) || opaque_png_photo?(attachment)
         IMAGE_CONVERTED_STYLES
       elsif IMAGE_MIME_TYPES.include?(attachment.instance.file_content_type)
         IMAGE_STYLES
@@ -341,6 +349,29 @@ class MediaAttachment < ApplicationRecord
       else
         AUDIO_STYLES
       end
+    end
+
+    # bolha: see PNG_TO_JPEG_MIN_SIZE. Decided once per upload, while the file is
+    # still queued for processing; stored records keep their current styles.
+    def opaque_png_photo?(attachment)
+      instance = attachment.instance
+      return false unless instance.file_content_type == 'image/png' && instance.local? && defined?(Vips)
+
+      file = attachment.queued_for_write[:original]
+      return false if file.nil?
+      return instance.bolha_png_photo unless instance.bolha_png_photo.nil?
+
+      instance.bolha_png_photo = file.size >= PNG_TO_JPEG_MIN_SIZE && opaque_image?(file.path)
+    end
+
+    def opaque_image?(path)
+      image = Vips::Image.new_from_file(path, access: :sequential)
+      return true unless image.has_alpha?
+
+      opaque = %i(ushort short).include?(image.format) ? 65_535 : 255
+      image.extract_band(image.bands - 1).min >= opaque
+    rescue Vips::Error
+      false
     end
 
     def file_processors(instance)
