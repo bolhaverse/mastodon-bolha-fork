@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class StatusLengthValidator < ActiveModel::Validator
-  MAX_CHARS = 1200
+  # bolha: 2400 by default; MAX_STATUS_CHARS overrides it per instance (same image on several servers).
+  MAX_CHARS = ENV.fetch("MAX_STATUS_CHARS", 2400).to_i
   URL_PLACEHOLDER_CHARS = 23
   URL_PLACEHOLDER = 'x' * 23
 
