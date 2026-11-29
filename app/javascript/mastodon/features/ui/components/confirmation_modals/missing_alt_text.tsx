@@ -4,7 +4,7 @@ import { defineMessages, useIntl } from 'react-intl';
 
 import type { Map as ImmutableMap, List as ImmutableList } from 'immutable';
 
-import { submitCompose } from 'mastodon/actions/compose';
+import { publishCompose } from 'mastodon/actions/compose_typed';
 import { openModal } from 'mastodon/actions/modal';
 import type { MediaAttachment } from 'mastodon/models/media_attachment';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
@@ -33,8 +33,8 @@ const messages = defineMessages({
 });
 
 export const ConfirmMissingAltTextModal: React.FC<
-  BaseConfirmationModalProps
-> = ({ onClose }) => {
+  BaseConfirmationModalProps & { redirectOnSuccess?: boolean }
+> = ({ onClose, redirectOnSuccess }) => {
   const intl = useIntl();
   const dispatch = useAppDispatch();
   const mediaId = useAppSelector(
@@ -64,8 +64,8 @@ export const ConfirmMissingAltTextModal: React.FC<
   }, [dispatch, mediaId]);
 
   const handleSecondary = useCallback(() => {
-    dispatch(submitCompose());
-  }, [dispatch]);
+    dispatch(publishCompose({ redirectOnSuccess, skipAltText: true }));
+  }, [dispatch, redirectOnSuccess]);
 
   return (
     <ConfirmationModal

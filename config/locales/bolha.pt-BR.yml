@@ -3,3 +3,10 @@ pt-BR:
   statuses:
     errors:
       invalid_expiration: Expiração inválida, use 15 ou 30 minutos, ou 1, 2, 4, 6, 12 ou 24 horas
+  simple_form:
+    hints:
+      defaults:
+        setting_ask_visibility_modal: Respostas e edições não perguntam. Só na interface web
+    labels:
+      defaults:
+        setting_ask_visibility_modal: Perguntar quem pode ver um post novo antes de publicar

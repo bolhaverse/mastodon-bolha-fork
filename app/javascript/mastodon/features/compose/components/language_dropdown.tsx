@@ -31,6 +31,10 @@ const messages = defineMessages({
     defaultMessage: 'Search languages...',
   },
   clear: { id: 'emoji_button.clear', defaultMessage: 'Clear' },
+  useGuess: {
+    id: 'compose.language.use_guess',
+    defaultMessage: 'Looks like {language}. Switch?',
+  },
 });
 
 type Language = [string, string, string];
@@ -304,7 +308,9 @@ export const LanguageDropdownMenu: React.FC<{
   );
 };
 
-export const LanguageDropdown: React.FC = () => {
+export const LanguageDropdown: React.FC<{ showGuess?: boolean }> = ({
+  showGuess,
+}) => {
   const [open, setOpen] = useState(false);
   const [guess, setGuess] = useState('');
   const activeElementRef = useRef<HTMLElement | null>(null);
@@ -370,6 +376,15 @@ export const LanguageDropdown: React.FC = () => {
     }
   }
 
+  const guessed =
+    showGuess && guess !== value
+      ? (preloadedLanguages ?? []).find((lang) => lang[0] === guess)
+      : undefined;
+
+  const handleUseGuess = useCallback(() => {
+    handleChange(guess);
+  }, [handleChange, guess]);
+
   return (
     <>
       <button
@@ -387,6 +402,12 @@ export const LanguageDropdown: React.FC = () => {
         <Icon id='translate' icon={TranslateIcon} />
         <span className='dropdown-button__label'>{current[2] ?? value}</span>
       </button>
+
+      {guessed && (
+        <button type='button' className='link-button' onClick={handleUseGuess}>
+          {intl.formatMessage(messages.useGuess, { language: guessed[2] })}
+        </button>
+      )}
 
       <Popover
         isOpen={open}

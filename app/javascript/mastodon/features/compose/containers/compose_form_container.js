@@ -2,7 +2,6 @@ import { connect } from 'react-redux';
 
 import {
   changeCompose,
-  submitCompose,
   clearComposeSuggestions,
   fetchComposeSuggestions,
   selectComposeSuggestion,
@@ -10,9 +9,7 @@ import {
   insertEmojiCompose,
   uploadCompose,
 } from 'mastodon/actions/compose';
-import { pasteLinkCompose, PRIVATE_QUOTE_MODAL_ID } from 'mastodon/actions/compose_typed';
-import { openModal } from 'mastodon/actions/modal';
-import { me } from 'mastodon/initial_state';
+import { pasteLinkCompose, publishCompose } from 'mastodon/actions/compose_typed';
 
 import ComposeForm from '../components/compose_form';
 
@@ -49,12 +46,6 @@ const mapStateToProps = state => ({
   isChangingUpload: state.getIn(['compose', 'is_changing_upload']),
   isUploading: state.getIn(['compose', 'is_uploading']),
   anyMedia: state.getIn(['compose', 'media_attachments']).size > 0,
-  missingAltText: state.getIn(['compose', 'media_attachments']).some(media => ['image', 'gifv'].includes(media.get('type')) && (media.get('description') ?? '').length === 0),
-  quoteToPrivate:
-    !!state.getIn(['compose', 'quoted_status_id'])
-    && state.getIn(['compose', 'privacy']) === 'private'
-    && state.getIn(['statuses', state.getIn(['compose', 'quoted_status_id']), 'account']) !== me
-    && !state.getIn(['settings', 'dismissed_banners', PRIVATE_QUOTE_MODAL_ID]),
   isInReply: state.getIn(['compose', 'in_reply_to']) !== null,
   lang: state.getIn(['compose', 'language']),
   maxChars: state.getIn(['server', 'server', 'item', 'configuration', 'statuses', 'max_characters'], 2400),
@@ -66,24 +57,8 @@ const mapDispatchToProps = (dispatch, props) => ({
     dispatch(changeCompose(text));
   },
 
-  onSubmit ({ missingAltText, quoteToPrivate }) {
-    if (missingAltText) {
-      dispatch(openModal({
-        modalType: 'CONFIRM_MISSING_ALT_TEXT',
-        modalProps: {},
-      }));
-    } else if (quoteToPrivate) {
-      dispatch(openModal({
-        modalType: 'CONFIRM_PRIVATE_QUOTE_NOTIFY',
-        modalProps: {},
-      }));
-    } else {
-      dispatch(submitCompose((status) => {
-        if (props.redirectOnSuccess) {
-          window.location.assign(status.url);
-        }
-      }));
-    }
+  onSubmit () {
+    dispatch(publishCompose({ redirectOnSuccess: props.redirectOnSuccess }));
   },
 
   onClearSuggestions () {

@@ -285,22 +285,45 @@ export const setDragUploadEnabled = createAction<boolean>(
   'compose/setDragUploadEnabled',
 );
 
-export const submitCompose = createAppThunk(
+const ASKABLE_VISIBILITIES = ['public', 'unlisted', 'private'];
+
+// Asks who can see a post before publishing it (bolha). Only for new posts: replies and edits keep
+// their visibility, and a private mention must never be offered as something more public by accident.
+export const shouldAskVisibility = (state: RootState) =>
+  !!state.meta.get('ask_visibility_modal') &&
+  state.compose.get('id') === null &&
+  state.compose.get('in_reply_to') === null &&
+  ASKABLE_VISIBILITIES.includes(state.compose.get('privacy') as string);
+
+// Nothing to publish: let the API action show its own warning instead of asking.
+const isComposeBlank = ({ compose }: RootState) => {
+  const spoiler = compose.get('spoiler')
+    ? (compose.get('spoiler_text') as string).trim()
+    : '';
+  const media = compose.get(
+    'media_attachments',
+  ) as unknown as Immutable.List<unknown>;
+
+  return (
+    !(compose.get('text') as string).trim() && !spoiler && media.size === 0
+  );
+};
+
+interface PublishOptions {
+  redirectOnSuccess?: boolean;
+  skipAltText?: boolean;
+  skipVisibility?: boolean;
+}
+
+// Everything that may interrupt publishing, in order. Each modal calls this again, skipping itself.
+// The private quote notice comes last because it depends on the visibility that was chosen.
+export const publishCompose = createAppThunk(
   (
-    {
-      textareaValue = '',
-      redirectOnSuccess,
-    }: { textareaValue?: string; redirectOnSuccess?: boolean },
+    { redirectOnSuccess, skipAltText, skipVisibility }: PublishOptions,
     { getState, dispatch },
   ) => {
-    if (
-      textareaValue &&
-      (getState().compose.get('text') as string) !== textareaValue
-    ) {
-      dispatch(changeCompose(textareaValue));
-    }
-
-    const { compose, meta, statuses, settings } = getState();
+    const state = getState();
+    const { compose, meta, statuses, settings } = state;
     const privacy = compose.get('privacy') as StatusVisibility;
     const missingAltText = (
       compose.get('media_attachments') as unknown as Immutable.List<
@@ -320,6 +343,7 @@ export const submitCompose = createAppThunk(
       !settings.getIn(['dismissed_banners', PRIVATE_QUOTE_MODAL_ID]);
 
     if (
+      !skipAltText &&
       !!meta.get('missing_alt_text_modal') &&
       missingAltText &&
       privacy !== 'direct'
@@ -327,7 +351,18 @@ export const submitCompose = createAppThunk(
       dispatch(
         openModal({
           modalType: 'CONFIRM_MISSING_ALT_TEXT',
-          modalProps: {},
+          modalProps: { redirectOnSuccess },
+        }),
+      );
+    } else if (
+      !skipVisibility &&
+      shouldAskVisibility(state) &&
+      !isComposeBlank(state)
+    ) {
+      dispatch(
+        openModal({
+          modalType: 'COMPOSE_ASK_VISIBILITY',
+          modalProps: { redirectOnSuccess },
         }),
       );
     } else if (quoteToPrivate) {
@@ -346,6 +381,25 @@ export const submitCompose = createAppThunk(
         }),
       );
     }
+  },
+);
+
+export const submitCompose = createAppThunk(
+  (
+    {
+      textareaValue = '',
+      redirectOnSuccess,
+    }: { textareaValue?: string; redirectOnSuccess?: boolean },
+    { getState, dispatch },
+  ) => {
+    if (
+      textareaValue &&
+      (getState().compose.get('text') as string) !== textareaValue
+    ) {
+      dispatch(changeCompose(textareaValue));
+    }
+
+    dispatch(publishCompose({ redirectOnSuccess }));
   },
 );
 

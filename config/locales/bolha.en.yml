@@ -3,3 +3,10 @@ en:
   statuses:
     errors:
       invalid_expiration: Invalid expiration, must be 15 or 30 minutes, or 1, 2, 4, 6, 12 or 24 hours
+  simple_form:
+    hints:
+      defaults:
+        setting_ask_visibility_modal: Replies and edits are not asked. Web interface only
+    labels:
+      defaults:
+        setting_ask_visibility_modal: Ask me who can see a new post before publishing it

@@ -90,7 +90,7 @@ const selectStatusPolicy = createAppSelector(
   },
 );
 
-const selectDisablePublicVisibilities = createAppSelector(
+export const selectDisablePublicVisibilities = createAppSelector(
   [
     (state) => state.statuses,
     (_state, statusId?: string) => !!statusId,
