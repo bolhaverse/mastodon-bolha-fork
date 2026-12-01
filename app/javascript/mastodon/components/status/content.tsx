@@ -18,7 +18,8 @@ import { EmojiHTML } from '../emoji/html';
 import classes from './content.module.scss';
 import { useHandlersForStatus } from './hooks';
 
-const MAX_LINES = 35;
+// bolha: posts have up to 2400 characters, only collapse really long ones (upstream: 35)
+const MAX_LINES = 100;
 
 export const StatusContent: React.FC<
   {
