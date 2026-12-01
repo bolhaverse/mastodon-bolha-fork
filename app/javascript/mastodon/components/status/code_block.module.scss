@@ -1,0 +1,83 @@
+// A fixed dark surface (github-dark), so the colours read the same in every theme.
+// Doubled class: it has to win over the post's own `pre`.
+pre.block.block {
+  background: #0d1117;
+  color: #e6edf3;
+  overflow-x: auto;
+
+  code {
+    color: inherit;
+  }
+
+  :global(.hljs-comment),
+  :global(.hljs-quote) {
+    color: #8b949e;
+    font-style: italic;
+  }
+
+  :global(.hljs-keyword),
+  :global(.hljs-selector-tag),
+  :global(.hljs-literal),
+  :global(.hljs-section),
+  :global(.hljs-doctag),
+  :global(.hljs-name),
+  :global(.hljs-strong) {
+    color: #ff7b72;
+  }
+
+  :global(.hljs-deletion) {
+    color: #ffdcd7;
+    background-color: #67060c;
+  }
+
+  :global(.hljs-number),
+  :global(.hljs-variable),
+  :global(.hljs-template-variable),
+  :global(.hljs-selector-attr),
+  :global(.hljs-selector-pseudo),
+  :global(.hljs-meta) {
+    color: #79c0ff;
+  }
+
+  :global(.hljs-built_in),
+  :global(.hljs-builtin-name),
+  :global(.hljs-type),
+  :global(.hljs-class) :global(.hljs-title),
+  :global(.hljs-title.class_),
+  :global(.hljs-attr),
+  :global(.hljs-attribute) {
+    color: #ffa657;
+  }
+
+  :global(.hljs-string),
+  :global(.hljs-symbol),
+  :global(.hljs-bullet),
+  :global(.hljs-addition),
+  :global(.hljs-regexp),
+  :global(.hljs-selector-id),
+  :global(.hljs-selector-class) {
+    color: #a5d6ff;
+  }
+
+  :global(.hljs-addition) {
+    background-color: #033a16;
+  }
+
+  :global(.hljs-title),
+  :global(.hljs-title.function_),
+  :global(.hljs-function) :global(.hljs-title) {
+    color: #d2a8ff;
+  }
+
+  :global(.hljs-tag) {
+    color: #7ee787;
+  }
+
+  :global(.hljs-emphasis) {
+    font-style: italic;
+  }
+
+  :global(.hljs-strong) {
+    font-weight: 700;
+  }
+}
