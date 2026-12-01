@@ -19,6 +19,7 @@ RSpec.describe 'Settings preferences appearance page' do
     check display_own_boosts
 
     check advanced_layout_field
+    check ask_visibility_field
 
     expect { save_changes }
       .to change { user.reload.settings['web.reblog_modal'] }.to(true)
@@ -26,6 +27,7 @@ RSpec.describe 'Settings preferences appearance page' do
       .and change { user.reload.settings['display_own_posts'] }.to(false)
       .and change { user.reload.settings['display_own_boosts'] }.to(true)
       .and(change { user.reload.settings['web.advanced_layout'] }.to(true))
+      .and(change { user.reload.settings['web.ask_visibility_modal'] }.from(false).to(true))
     expect(page)
       .to have_title(I18n.t('settings.appearance'))
   end
@@ -40,6 +42,10 @@ RSpec.describe 'Settings preferences appearance page' do
 
   def confirm_reblog_field
     form_label('defaults.setting_boost_modal')
+  end
+
+  def ask_visibility_field
+    form_label('defaults.setting_ask_visibility_modal')
   end
 
   def advanced_layout_field
