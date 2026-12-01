@@ -17,6 +17,7 @@ interface InitialStateMeta {
   quick_boosting?: boolean;
   delete_modal?: boolean;
   missing_alt_text_modal?: boolean;
+  ask_visibility_modal?: boolean;
   disable_swiping?: boolean;
   disable_hover_cards?: boolean;
   disabled_account_id?: string;

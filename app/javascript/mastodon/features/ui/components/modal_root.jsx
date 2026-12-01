@@ -104,6 +104,7 @@ export const MODAL_COMPONENTS = {
   'ACCOUNT_EDIT_IMAGE_DELETE': accountEditModal('ImageDeleteModal'),
   'ACCOUNT_EDIT_IMAGE_UPLOAD': accountEditModal('ImageUploadModal'),
   'ACCOUNT_HIDE_FEATURED_TAB': () => import('@/mastodon/features/ui/components/confirmation_modals/hide_featured_tab').then(module => ({ default: module.ConfirmHideFeaturedTabModal })),
+  'COMPOSER_ASK_VISIBILITY': () => import('@/mastodon/features/compose/modals/modal_ask_visibility'),
   'COMPOSER_DRAFT_DELETE': () => import('@/mastodon/features/compose/modals/modal_cancel'),
   'COMPOSER_REARRANGE': () => import('@/mastodon/features/compose/modals/modal_rearrange'),
   'COMPOSER_SWITCH_TO_POST': () => import('@/mastodon/features/compose/modals/modal_switch'),

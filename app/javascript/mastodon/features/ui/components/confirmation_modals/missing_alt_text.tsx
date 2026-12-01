@@ -33,8 +33,8 @@ const messages = defineMessages({
 });
 
 export const ConfirmMissingAltTextModal: React.FC<
-  BaseConfirmationModalProps
-> = ({ onClose }) => {
+  BaseConfirmationModalProps & { redirectOnSuccess?: boolean }
+> = ({ onClose, redirectOnSuccess }) => {
   const intl = useIntl();
   const dispatch = useAppDispatch();
   const mediaId = useAppSelector(
@@ -64,8 +64,8 @@ export const ConfirmMissingAltTextModal: React.FC<
   }, [dispatch, mediaId]);
 
   const handleSecondary = useCallback(() => {
-    dispatch(submitComposer({ force: true }));
-  }, [dispatch]);
+    dispatch(submitComposer({ redirectOnSuccess, skipAltText: true }));
+  }, [dispatch, redirectOnSuccess]);
 
   return (
     <ConfirmationModal
