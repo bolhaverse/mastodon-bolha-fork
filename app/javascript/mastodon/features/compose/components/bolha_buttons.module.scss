@@ -1,0 +1,13 @@
+// Same colours as the marks on published posts: red expires, green stays on this server.
+.active {
+  background: color-mix(in srgb, var(--mark-color) 14%, transparent);
+  color: var(--mark-color);
+}
+
+.expiring {
+  --mark-color: var(--color-text-error);
+}
+
+.localOnly {
+  --mark-color: var(--color-text-success);
+}
