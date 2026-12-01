@@ -57,6 +57,7 @@ import type { HotkeyHandlerFunction, HotkeyName } from '../hotkeys';
 import { FOCUS_TARGET } from '../navigation_focus_target';
 
 import { boostItemState, quoteItemState } from './boost_button_utils';
+import { CodeBlock, codeBlockProps } from './code_block';
 import { useElementHandledLink } from './handled_link';
 import {
   StatusBookmarkActiveIcon,
@@ -513,6 +514,11 @@ export function useHandlersForStatus(
           { key: key as React.Key, 'aria-disabled': true, ...props },
           children,
         );
+      } else if (element instanceof HTMLPreElement) {
+        const block = codeBlockProps(element);
+        if (block) {
+          return createElement(CodeBlock, { key: key as React.Key, ...block });
+        }
       }
       return undefined;
     },
