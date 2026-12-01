@@ -1,4 +1,4 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { NavLink } from 'react-router-dom';
 
@@ -23,8 +23,40 @@ export const FooterLinks: React.FC<{
       }
     : undefined;
 
+  // custom.bolha.us explains this build: Portuguese at /, English at /en/.
+  const intl = useIntl();
+  const customUrl = intl.locale.startsWith('pt')
+    ? 'https://custom.bolha.us/'
+    : 'https://custom.bolha.us/en/';
+
   return (
     <div className={classes.root}>
+      <a
+        className={classes.bolhaCard}
+        href={customUrl}
+        target='_blank'
+        rel='noopener'
+      >
+        <span className={classes.bolhaDot} aria-hidden='true' />
+        <span>
+          <strong className={classes.bolhaTitle}>
+            <FormattedMessage
+              id='footer.bolha_custom.title'
+              defaultMessage='Bolha Custom Release'
+            />
+          </strong>
+          <span className={classes.bolhaBody}>
+            <FormattedMessage
+              id='footer.bolha_custom.body'
+              defaultMessage='Mastodon {version} with features made by the bolha community. See what is different'
+              values={{ version }}
+            />
+            {' →'}
+          </span>
+          {/* Filled in by the Bolha UI theme ('Bolha UI X.Y.Z-BUILD'); empty with other themes. */}
+          <span className={`${classes.bolhaBody} bolha-ui-version`} />
+        </span>
+      </a>
       <section>
         <h2 className={classes.heading}>{title ?? domain}</h2>
         <ul className={classes.list}>
