@@ -14,6 +14,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
 import { ComposeAttachments } from './components/attachments';
+import { MarkdownChip } from './components/bolha_buttons';
 import { ComposeFooter } from './components/footer';
 import { ComposeFormHeader } from './components/header';
 import { ComposeHints } from './components/hints';
@@ -70,6 +71,8 @@ export const ComposeForm: React.FC<
 
       <div className={classes.toolbar}>
         <ComposeVisibility className={classes.flexGrowWrap} />
+
+        <MarkdownChip />
 
         <LanguageButton />
 
