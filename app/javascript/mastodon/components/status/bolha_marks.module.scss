@@ -1,0 +1,69 @@
+@use '@/styles/mastodon/mixins';
+
+.marks {
+  @include mixins.type-meta;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-inline-start: var(--first-col-width);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.localOnly {
+  color: var(--color-text-success);
+}
+
+.expiring {
+  color: var(--color-text-error);
+}
+
+.exactTime {
+  flex-shrink: 0;
+  white-space: nowrap;
+
+  // The post page already shows the full date
+  [data-variant='page'] & {
+    display: none;
+  }
+
+  &::before {
+    content: '•';
+    margin-inline: var(--space-1);
+  }
+}
+
+// After glitch-soc's hicolor privacy icons, in shades that read on light and dark.
+.visibility {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &[data-visibility='public'] {
+    color: light-dark(#1976d2, #42a5f5);
+  }
+
+  &[data-visibility='unlisted'] {
+    color: light-dark(#2e7d32, #66bb6a);
+  }
+
+  &[data-visibility='private'] {
+    color: light-dark(#a15c00, #ffb300);
+  }
+
+  &[data-visibility='direct'] {
+    color: light-dark(#c62828, #ef5350);
+  }
+}

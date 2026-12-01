@@ -79,3 +79,8 @@
     flex-shrink: 0;
   }
 }
+
+// bolha: local-only and self-destructing posts, one line each
+.bolhaLine {
+  flex-basis: 100%;
+}
