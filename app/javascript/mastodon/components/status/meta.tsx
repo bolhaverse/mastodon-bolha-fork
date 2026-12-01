@@ -29,6 +29,7 @@ import { RelativeTimestamp } from '../relative_timestamp';
 import { Skeleton } from '../skeleton';
 import { Tooltip } from '../tooltip';
 
+import { StatusExpiresAt } from './bolha_marks';
 import classes from './meta.module.scss';
 import { statusLink } from './utils';
 
@@ -68,6 +69,20 @@ export const StatusMeta: React.FC<{
         {applicationDisplay && <li>{applicationDisplay}</li>}
         <li>{visibility}</li>
       </ul>
+
+      {status.local_only && (
+        <p className={classes.bolhaLine}>
+          <FormattedMessage
+            id='status.local_only'
+            defaultMessage='Local-only: visible only to accounts on this server'
+          />
+        </p>
+      )}
+      {status.expires_at && (
+        <p className={classes.bolhaLine}>
+          <StatusExpiresAt expiresAt={status.expires_at} long />
+        </p>
+      )}
 
       <ul className={classes.list}>
         <FormattedMessage
