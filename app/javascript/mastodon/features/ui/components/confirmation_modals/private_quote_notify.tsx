@@ -35,10 +35,10 @@ const messages = defineMessages({
 
 export const PrivateQuoteNotify = forwardRef<
   HTMLDivElement,
-  BaseConfirmationModalProps
+  BaseConfirmationModalProps & { redirectOnSuccess?: boolean }
 >(
   (
-    { onClose },
+    { onClose, redirectOnSuccess },
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _ref,
   ) => {
@@ -51,13 +51,13 @@ export const PrivateQuoteNotify = forwardRef<
 
     const dispatch = useAppDispatch();
     const handleConfirm = useCallback(() => {
-      dispatch(submitComposer({ force: true }));
+      dispatch(submitComposer({ redirectOnSuccess, force: true }));
       if (dismiss) {
         dispatch(
           changeSetting(['dismissed_banners', PRIVATE_QUOTE_MODAL_ID], true),
         );
       }
-    }, [dismiss, dispatch]);
+    }, [dismiss, dispatch, redirectOnSuccess]);
 
     return (
       <ConfirmationModal
