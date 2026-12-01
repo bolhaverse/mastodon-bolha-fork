@@ -1,0 +1,41 @@
+// Bolha UI for Mastodon 5 (https://gitlab.gutocarvalho.net/open/bolha/mastodon-bolha-ui)
+// Mastodon 5 derives its colours from a few --base-color-* variables: _palette.scss sets them for
+// each colour, scheme and contrast. This file holds what they don't reach, in as few rules as possible.
+
+/* ---------- type: Ubuntu + Ubuntu Mono (the "use system font" preference still wins) ---------- */
+html:root:not(.system-font){--font-body:'Ubuntu',system-ui,-apple-system,'Segoe UI',sans-serif;--font-heading:'Ubuntu Heading','Ubuntu',system-ui,-apple-system,'Segoe UI',sans-serif;--font-monospace:'Ubuntu Mono',ui-monospace,Menlo,monospace}
+
+/* ---------- tokens ---------- */
+:root[data-color-scheme]{
+  /* focus rings and outlines need 3:1 against the page; the accent itself (yellow, orange) doesn't reach it on white */
+  --color-border-brand:var(--base-color-fg-accent);
+  --rich-text-container-color:var(--color-bg-highlight);
+  --rich-text-text-color:var(--base-color-fg-accent);
+  --rich-text-decorations-color:color-mix(in srgb,var(--base-color-bg-accent) 55%,var(--base-color-bg));
+}
+
+/* ---------- what the browser draws ---------- */
+:root{accent-color:var(--base-color-bg-accent);caret-color:var(--base-color-fg-accent)}
+::selection{background:var(--base-color-bg-accent);color:var(--base-color-fg-on-accent)}
+html.custom-scrollbars{scrollbar-color:color-mix(in srgb,var(--base-color-bg-accent) 60%,var(--base-color-bg-desktop)) transparent}
+
+/* the titles Mastodon focuses when a window opens get the browser's blue ring otherwise */
+:is(h1,h2,h3):focus-visible{outline-color:var(--color-border-brand)}
+
+/* ---------- where you are is a solid bubble: the current tab and the current page ---------- */
+html:root ._comp_tab_list__tabList{gap:6px;padding-block:8px}
+html:root ._comp_tab_list__tabList ._comp_tab_list__tab{display:flex;align-items:center;justify-content:center;min-height:36px;padding:4px 14px;border:0;border-radius:999px;box-sizing:border-box}
+html:root ._comp_tab_list__tabList ._comp_tab_list__tab.active{background:var(--base-color-bg-accent);color:var(--base-color-fg-on-accent)}
+html:root ._feat_navigation_panel_navigation_link__link{border-radius:999px;padding-inline:12px}
+html:root ._feat_navigation_panel_navigation_link__link[aria-current='page'],
+html:root ._feat_navigation_panel_navigation_link__linkMini[aria-current='page']{background:var(--base-color-bg-accent);color:var(--base-color-fg-on-accent)}
+
+/* ---------- details ---------- */
+/* the check sits on the mark, so the mark itself has to read on the page */
+._comp_account_header__fieldVerifiedIcon{--color-bg-brand-base:var(--base-color-fg-accent)}
+/* advanced interface: the mascot at the bottom of the empty column */
+.drawer__inner__mastodon{background:radial-gradient(120% 70% at 50% 100%,var(--color-bg-highlight-solid),transparent 70%)}
+.drawer__inner__mastodon > img{object-position:bottom center}
+
+/* ---------- version: anything with this class shows "Bolha UI X.Y.Z-BUILD" (--bolha-ui-version is in _version.scss) ---------- */
+.bolha-ui-version::after{content:var(--bolha-ui-version)}
