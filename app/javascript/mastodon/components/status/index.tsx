@@ -17,6 +17,7 @@ import { Poll } from '../poll';
 
 import { StatusActionBar } from './action_bar';
 import { StatusAttachments } from './attachments';
+import { StatusMarks } from './bolha_marks';
 import { StatusContent } from './content';
 import { StatusHashtagBar } from './hashtag_bar';
 import { computeHashtagBarForStatus } from './hashtag_utils';
@@ -194,6 +195,8 @@ export const Status: React.FC<StatusProps> = ({
           isQuotedPost && classes.isQuote,
           shouldHighlightOnMount && classes.isHighlighted,
           status.visibility === 'direct' && classes.isMessage,
+          status.local_only && classes.isLocalOnly,
+          status.expires_at && classes.isExpiring,
           !muted && 'focusable',
         )}
         tabIndex={unfocusable ? undefined : -1}
@@ -202,6 +205,10 @@ export const Status: React.FC<StatusProps> = ({
         data-nosnippet={status.account.noindex || undefined}
         data-connect-next={nextId ? isNextReplyingToMe : undefined}
       >
+        {(!skipPrepend || contextType === 'notifications') && (
+          <StatusMarks status={status} />
+        )}
+
         {!skipPrepend && (
           <StatusPrepend
             status={status}
