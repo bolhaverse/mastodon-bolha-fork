@@ -177,6 +177,24 @@ export const MuteModal: React.FC<{ accountId: string; acct: string }> = ({
               ref={firstExpandedOptionRef}
             />
             <RadioButtonField
+              value='600'
+              label={intl.formatMessage(messages.minutes, { number: 10 })}
+              checked={muteDuration === '600'}
+              onChange={handleChangeMuteDuration}
+            />
+            <RadioButtonField
+              value='1800'
+              label={intl.formatMessage(messages.minutes, { number: 30 })}
+              checked={muteDuration === '1800'}
+              onChange={handleChangeMuteDuration}
+            />
+            <RadioButtonField
+              value='3600'
+              label={intl.formatMessage(messages.minutes, { number: 60 })}
+              checked={muteDuration === '3600'}
+              onChange={handleChangeMuteDuration}
+            />
+            <RadioButtonField
               value='21600'
               label={intl.formatMessage(messages.hours, { number: 6 })}
               checked={muteDuration === '21600'}
