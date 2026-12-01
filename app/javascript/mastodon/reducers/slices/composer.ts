@@ -29,6 +29,7 @@ import type {
   StatusVisibility,
 } from '@/mastodon/api_types/statuses';
 import { countableText } from '@/mastodon/features/compose/util/counter';
+import type { RootState } from '@/mastodon/store';
 import {
   createAppSelector,
   createAppThunk,
@@ -324,9 +325,26 @@ export const selectIsMinimized = createAppSelector(
   (displayState) => displayState === 'minimized',
 );
 
+// Asks who can see a post before publishing it (bolha). Only for new posts: replies and edits keep
+// their visibility, and a private message must never be offered as something more public by accident.
+export const shouldAskVisibility = ({ compose, meta }: RootState) =>
+  !!meta.get('ask_visibility_modal') &&
+  !compose.get('id') &&
+  !compose.get('in_reply_to') &&
+  ['public', 'unlisted', 'private'].includes(compose.get('privacy') as string);
+
+interface SubmitComposerOptions {
+  redirectOnSuccess?: boolean;
+  // Each modal that interrupts publishing submits again skipping itself and the ones before it;
+  // the private quote notice is the last one, so it skips them all.
+  skipAltText?: boolean;
+  skipVisibility?: boolean;
+  force?: boolean;
+}
+
 export const submitComposer = createAppThunk(
   (
-    arg: undefined | { redirectOnSuccess?: boolean; force?: boolean } = {},
+    arg: undefined | SubmitComposerOptions = {},
     { getState, dispatch },
   ) => {
     const textareaValue = getComposerTextarea()?.value;
@@ -380,25 +398,33 @@ export const submitComposer = createAppThunk(
       statuses.getIn([quotedStatusId, 'account']) !== me &&
       !settings.getIn(['dismissed_banners', PRIVATE_QUOTE_MODAL_ID]);
 
-    const { force, redirectOnSuccess } = arg;
+    const { force, redirectOnSuccess, skipAltText, skipVisibility } = arg;
 
     if (
       !!meta.get('missing_alt_text_modal') &&
       missingAltText &&
       privacy !== 'direct' &&
+      !skipAltText &&
       !force
     ) {
       dispatch(
         openModal({
           modalType: 'CONFIRM_MISSING_ALT_TEXT',
-          modalProps: {},
+          modalProps: { redirectOnSuccess },
+        }),
+      );
+    } else if (shouldAskVisibility(getState()) && !skipVisibility && !force) {
+      dispatch(
+        openModal({
+          modalType: 'COMPOSER_ASK_VISIBILITY',
+          modalProps: { redirectOnSuccess },
         }),
       );
     } else if (quoteToPrivate && !force) {
       dispatch(
         openModal({
           modalType: 'CONFIRM_PRIVATE_QUOTE_NOTIFY',
-          modalProps: {},
+          modalProps: { redirectOnSuccess },
         }),
       );
     } else {
