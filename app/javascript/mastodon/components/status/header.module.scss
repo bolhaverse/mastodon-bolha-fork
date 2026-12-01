@@ -84,8 +84,14 @@ a.nameLink {
 .handle {
   @include mixins.type-meta;
 
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  white-space: nowrap;
+
+  // bolha: the exact time after the handle always fits; the handle gives way
+  > a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .pinnedBadge {
