@@ -40,6 +40,8 @@ export interface StatusShape {
   account: string;
   created_at: string;
   edited_at?: string;
+  expires_at?: string;
+  local_only?: boolean;
   application?: {
     name: string;
     website?: string;

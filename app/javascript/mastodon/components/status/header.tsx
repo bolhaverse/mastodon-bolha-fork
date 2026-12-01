@@ -21,13 +21,24 @@ import { RelativeTimestamp } from '../relative_timestamp';
 import { Skeleton } from '../skeleton';
 import { Tooltip } from '../tooltip';
 
+import {
+  StatusExactTime,
+  StatusExpiresAt,
+  StatusVisibilityMark,
+} from './bolha_marks';
 import classes from './header.module.scss';
 import { accountStatusLinkProps, statusLink } from './utils';
 
 interface StatusHeaderProps {
   status: Pick<
     AccountStatusShape,
-    'id' | 'account' | 'created_at' | 'edited_at' | 'visibility' | 'mentions'
+    | 'id'
+    | 'account'
+    | 'created_at'
+    | 'edited_at'
+    | 'expires_at'
+    | 'visibility'
+    | 'mentions'
   >;
   className?: string;
   featured?: boolean;
@@ -68,6 +79,7 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
           >
             {handle ?? <Skeleton width='7ch' />}
           </Link>
+          <StatusExactTime timestamp={status.created_at} />
         </p>
       </div>
 
@@ -210,6 +222,8 @@ export const StatusHeaderAuthors: React.FC<
           )}
         </Tooltip>
       )}
+      <StatusVisibilityMark visibility={status.visibility} />
+      {status.expires_at && <StatusExpiresAt expiresAt={status.expires_at} />}
     </p>
   );
 };

@@ -41,6 +41,28 @@
   @include mixins.message-background;
 }
 
+// bolha: local-only (green) and self-destructing (red) posts stand out in the timeline the way
+// messages do; a post with both marks blends the two tints.
+.isLocalOnly,
+.isExpiring {
+  --local-only-bg: color-mix(in srgb, #22c55e 10%, var(--color-bg-primary));
+  --expiring-bg: color-mix(in srgb, #ef4444 10%, var(--color-bg-primary));
+
+  background: var(--mark-bg);
+}
+
+.isLocalOnly {
+  --mark-bg: var(--local-only-bg);
+}
+
+.isExpiring {
+  --mark-bg: var(--expiring-bg);
+}
+
+.isLocalOnly.isExpiring {
+  --mark-bg: linear-gradient(90deg, var(--local-only-bg), var(--expiring-bg));
+}
+
 @keyframes highlight-fade {
   from {
     background: var(--color-bg-brand-softest);
