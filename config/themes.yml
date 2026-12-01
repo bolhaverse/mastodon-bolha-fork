@@ -6,3 +6,14 @@ default:
     - pink
     - orange
     - cyan
+bolha-ui:
+  path: styles/bolha-ui.scss
+  colors:
+    - yellow
+    - orange
+    - red
+    - cherry
+    - purple
+    - lagoon
+    - green
+    - graphite
