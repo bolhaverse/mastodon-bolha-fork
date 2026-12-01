@@ -9,6 +9,7 @@ import type { ApiQuotePolicy } from '@/mastodon/api_types/quotes';
 import { IconButton } from '@/mastodon/components/button';
 import {
   Menu,
+  MenuItemDivider,
   MenuItemGroup,
   MenuItemRadio,
   MenuList,
@@ -19,14 +20,11 @@ import {
   useAppSelector,
 } from '@/mastodon/store/typed_functions';
 
+import { MarkdownMenuItem } from './bolha_buttons';
 import { selectComposePrivacy, selectComposeQuotePolicy } from './selectors';
 
 export const ComposeSettingsMenu: React.FC = () => {
   const privacy = useAppSelector(selectComposePrivacy);
-
-  if (privacy === 'direct') {
-    return null;
-  }
 
   return (
     <Menu>
@@ -35,7 +33,13 @@ export const ComposeSettingsMenu: React.FC = () => {
       </MenuTrigger>
 
       <MenuList maxWidth={310} placement='bottom-end' strategy='fixed'>
-        <ComposeSettingsInnerMenu />
+        <MarkdownMenuItem />
+        {privacy !== 'direct' && (
+          <>
+            <MenuItemDivider />
+            <ComposeSettingsInnerMenu />
+          </>
+        )}
       </MenuList>
     </Menu>
   );

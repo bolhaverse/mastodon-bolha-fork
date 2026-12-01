@@ -54,6 +54,24 @@ export const selectComposeType = createAppSelector(
   },
 );
 
+export const selectComposeExpiresIn = createAppSelector(
+  [(state) => state.compose.get('expires_in') as number | null | undefined],
+  (expiresIn) => expiresIn ?? null,
+);
+
+export const selectComposeLocalOnly = createAppSelector(
+  [
+    (state) => !!state.compose.get('local_only'),
+    (state) => !!state.compose.get('local_only_locked'),
+  ],
+  (localOnly, locked) => ({ localOnly, locked }),
+);
+
+export const selectComposeIsMarkdown = createAppSelector(
+  [(state) => state.compose.get('content_type') as string | undefined],
+  (contentType) => contentType === 'text/markdown',
+);
+
 export const selectComposeCharsCount = createAppSelector(
   [
     (state) => state.server.server.item?.configuration.statuses.max_characters,
