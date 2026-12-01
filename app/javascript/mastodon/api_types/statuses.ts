@@ -98,6 +98,8 @@ export interface ApiStatusJSON {
   favourites_count: number;
   quotes_count: number;
   edited_at?: string;
+  expires_at?: string;
+  local_only?: boolean;
 
   favourited?: boolean;
   reblogged?: boolean;
@@ -134,6 +136,7 @@ export interface ApiStatusSourceJSON {
   id: string;
   text: string;
   spoiler_text: string;
+  content_type?: string;
 }
 
 export interface ApiStatusTranslationJSON {
