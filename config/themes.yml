@@ -17,3 +17,14 @@ bolha-ui:
     - lagoon
     - green
     - graphite
+bolha-ui-expanded:
+  path: styles/bolha-ui-expanded.scss
+  colors:
+    - yellow
+    - orange
+    - red
+    - cherry
+    - purple
+    - lagoon
+    - green
+    - graphite
