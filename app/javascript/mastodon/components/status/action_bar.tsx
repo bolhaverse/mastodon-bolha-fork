@@ -30,6 +30,7 @@ import {
 import { Popover } from '../popover';
 import { ShareIconButton } from '../share_button';
 
+import { HideStatusButton } from './bolha_hide_button';
 import {
   useStatusContext,
   useStatusIcons,
@@ -130,6 +131,8 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
           value={status.url ?? status.uri}
         />
       )}
+
+      <HideStatusButton status={status} />
 
       <ToggleIconButton
         size='sm'
