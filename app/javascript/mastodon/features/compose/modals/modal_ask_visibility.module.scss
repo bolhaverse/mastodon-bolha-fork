@@ -90,3 +90,11 @@
   font-size: var(--fs-13);
   color: var(--color-text-secondary);
 }
+
+// Local-only and self-destruct, chosen here before the card that publishes.
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}

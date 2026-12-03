@@ -333,7 +333,6 @@
   "ask_visibility.default": "seu padrão",
   "ask_visibility.direct": "Só quem você mencionar. Sem criptografia",
   "ask_visibility.direct_title": "Mensagem privada",
-  "ask_visibility.expires": "Vai ser apagado sozinho",
   "ask_visibility.local_only": "Fica só neste servidor",
   "ask_visibility.private": "Só seus seguidores e quem você mencionar",
   "ask_visibility.public": "Qualquer pessoa, dentro e fora do Mastodon",

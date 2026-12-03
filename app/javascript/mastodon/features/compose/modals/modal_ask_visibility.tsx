@@ -27,12 +27,9 @@ import {
   useAppSelector,
 } from '@/mastodon/store';
 
+import { ExpirationButton, LocalOnlyToggle } from '../components/bolha_buttons';
 import { languageName, useLanguageGuess } from '../components/hooks';
 import { LanguageButton } from '../components/language';
-import {
-  selectComposeExpiresIn,
-  selectComposeLocalOnly,
-} from '../components/selectors';
 
 import classes from './modal_ask_visibility.module.scss';
 
@@ -255,8 +252,6 @@ const AskFooter: React.FC = () => {
   const language = useAppSelector(
     (state) => state.compose.get('language') as string,
   );
-  const { localOnly } = useAppSelector(selectComposeLocalOnly);
-  const expires = useAppSelector(selectComposeExpiresIn) !== null;
   const guess = useLanguageGuess();
   const guessedName =
     guess && guess !== language ? languageName(guess) : undefined;
@@ -278,22 +273,10 @@ const AskFooter: React.FC = () => {
           />
         </Button>
       )}
-      {localOnly && (
-        <span>
-          <FormattedMessage
-            id='ask_visibility.local_only'
-            defaultMessage='Stays on this server'
-          />
-        </span>
-      )}
-      {expires && (
-        <span>
-          <FormattedMessage
-            id='ask_visibility.expires'
-            defaultMessage='Will be deleted automatically'
-          />
-        </span>
-      )}
+      <span className={classes.extras}>
+        <LocalOnlyToggle />
+        <ExpirationButton labeled />
+      </span>
     </div>
   );
 };

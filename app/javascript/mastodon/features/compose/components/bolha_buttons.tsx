@@ -78,9 +78,11 @@ const ShortDuration: React.FC<{ seconds: number }> = ({ seconds }) =>
     />
   );
 
-export const ExpirationButton: React.FC<{ disabled?: boolean }> = ({
-  disabled,
-}) => {
+// `labeled` shows the text next to the icon (the ask-visibility window); the footer uses the icon.
+export const ExpirationButton: React.FC<{
+  disabled?: boolean;
+  labeled?: boolean;
+}> = ({ disabled, labeled }) => {
   const dispatch = useAppDispatch();
   const expiresIn = useAppSelector(selectComposeExpiresIn);
 
@@ -93,7 +95,21 @@ export const ExpirationButton: React.FC<{ disabled?: boolean }> = ({
 
   return (
     <Menu>
-      {expiresIn === null ? (
+      {expiresIn === null && labeled ? (
+        <MenuTrigger
+          as={Button}
+          leadingIcon={HourglassIcon}
+          size='sm'
+          variant='tonal'
+          color='neutral'
+          disabled={disabled}
+        >
+          <FormattedMessage
+            id='compose_form.expiration.title'
+            defaultMessage='Self-destructing post'
+          />
+        </MenuTrigger>
+      ) : expiresIn === null ? (
         <MenuTrigger
           as={IconButton}
           icon={HourglassIcon}
@@ -113,12 +129,18 @@ export const ExpirationButton: React.FC<{ disabled?: boolean }> = ({
           disabled={disabled}
           className={classNames(classes.active, classes.expiring)}
         >
-          <span aria-hidden>
-            <ShortDuration seconds={expiresIn} />
-          </span>
-          <span className='sr-only'>
+          {labeled ? (
             <ExpirationDuration seconds={expiresIn} />
-          </span>
+          ) : (
+            <>
+              <span aria-hidden>
+                <ShortDuration seconds={expiresIn} />
+              </span>
+              <span className='sr-only'>
+                <ExpirationDuration seconds={expiresIn} />
+              </span>
+            </>
+          )}
         </MenuTrigger>
       )}
 
@@ -206,6 +228,37 @@ export const LocalOnlyButton: React.FC<{ disabled?: boolean }> = ({
     >
       {title}
     </IconButton>
+  );
+};
+
+// Local-only switch with its label, for the ask-visibility window.
+export const LocalOnlyToggle: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { localOnly, locked } = useAppSelector(selectComposeLocalOnly);
+
+  const handleClick = useCallback(() => {
+    if (!locked) dispatch(changeComposeLocalOnly(!localOnly));
+  }, [dispatch, localOnly, locked]);
+
+  return (
+    <Button
+      size='sm'
+      variant='tonal'
+      color='neutral'
+      leadingIcon={localOnly ? GlobeXIcon : GlobeIcon}
+      aria-pressed={localOnly}
+      aria-disabled={locked}
+      noActiveHighlight
+      className={
+        localOnly ? classNames(classes.active, classes.localOnly) : undefined
+      }
+      onClick={handleClick}
+    >
+      <FormattedMessage
+        id='ask_visibility.local_only'
+        defaultMessage='Stays on this server'
+      />
+    </Button>
   );
 };
 
