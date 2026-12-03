@@ -9,7 +9,7 @@ import {
   GlobeIcon,
   GlobeXIcon,
   HourglassIcon,
-  XIcon,
+  MarkdownLogoIcon,
 } from '@phosphor-icons/react';
 
 import {
@@ -237,35 +237,39 @@ export const MarkdownMenuItem: React.FC = () => {
   );
 };
 
-// Shown in the toolbar while markdown is on, since the switch itself is inside the settings menu.
-export const MarkdownChip: React.FC = () => {
+// Markdown on/off in the footer, next to the other bolha buttons (also in the settings menu).
+export const MarkdownButton: React.FC = () => {
   const dispatch = useAppDispatch();
   const isMarkdown = useAppSelector(selectComposeIsMarkdown);
 
   const handleClick = useCallback(() => {
-    dispatch(changeComposeContentType('text/plain'));
-  }, [dispatch]);
-
-  if (!isMarkdown) {
-    return null;
-  }
+    dispatch(
+      changeComposeContentType(isMarkdown ? 'text/plain' : 'text/markdown'),
+    );
+  }, [dispatch, isMarkdown]);
 
   return (
-    <Button
+    <IconButton
       size='sm'
-      trailingIcon={XIcon}
+      icon={MarkdownLogoIcon}
+      aria-pressed={isMarkdown}
+      noActiveHighlight
+      className={
+        isMarkdown ? classNames(classes.active, classes.markdown) : undefined
+      }
       onClick={handleClick}
-      tooltip={{
-        type: 'description',
-        text: (
-          <FormattedMessage
-            id='compose_form.markdown.off'
-            defaultMessage='Switch to plain text'
-          />
-        ),
-      }}
     >
-      Markdown
-    </Button>
+      {isMarkdown ? (
+        <FormattedMessage
+          id='compose_form.markdown.off'
+          defaultMessage='Switch to plain text'
+        />
+      ) : (
+        <FormattedMessage
+          id='compose_form.markdown.on'
+          defaultMessage='Write in Markdown'
+        />
+      )}
+    </IconButton>
   );
 };
