@@ -330,7 +330,6 @@
   "ask_visibility.default": "your default",
   "ask_visibility.direct": "Only who you mention. Not encrypted",
   "ask_visibility.direct_title": "Private message",
-  "ask_visibility.expires": "Will be deleted automatically",
   "ask_visibility.local_only": "Stays on this server",
   "ask_visibility.private": "Only your followers and who you mention",
   "ask_visibility.public": "Anyone, on and off Mastodon",
