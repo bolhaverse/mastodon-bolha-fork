@@ -23,7 +23,11 @@ import {
 
 import classes from '../styles.module.scss';
 
-import { ExpirationButton, LocalOnlyButton } from './bolha_buttons';
+import {
+  ExpirationButton,
+  LocalOnlyButton,
+  MarkdownButton,
+} from './bolha_buttons';
 import {
   selectComposeAttachments,
   selectComposeCharsCount,
@@ -82,6 +86,8 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
       <LocalOnlyButton disabled={isEditing} />
 
       <ExpirationButton disabled={isEditing} />
+
+      <MarkdownButton />
 
       <div className={classes.flexGrowWrap}>
         <span
