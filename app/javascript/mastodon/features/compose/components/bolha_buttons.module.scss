@@ -1,4 +1,5 @@
-// Same colours as the marks on published posts: red expires, green stays on this server.
+// Same colours as the marks on published posts: red expires, green stays on this server;
+// markdown uses the brand colour.
 .active {
   background: color-mix(in srgb, var(--mark-color) 10%, transparent);
   color: var(--mark-color);
@@ -10,4 +11,8 @@
 
 .localOnly {
   --mark-color: var(--color-text-success);
+}
+
+.markdown {
+  --mark-color: var(--color-text-brand);
 }
