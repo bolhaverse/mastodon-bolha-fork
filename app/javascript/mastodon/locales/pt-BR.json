@@ -1361,6 +1361,7 @@
   "status.like": "Favorito",
   "status.load_more": "Ver mais",
   "status.local_only": "Só local: visível apenas para contas deste servidor",
+  "status.followers_only_indicator": "Só seguidores",
   "status.local_only_indicator": "Só local",
   "status.media.open": "Clique para abrir",
   "status.media.show": "Clique para mostrar",

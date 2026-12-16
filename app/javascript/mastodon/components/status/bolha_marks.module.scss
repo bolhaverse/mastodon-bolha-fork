@@ -25,6 +25,10 @@
   color: var(--color-text-error);
 }
 
+.followersOnly {
+  color: light-dark(#1976d2, #42a5f5);
+}
+
 .exactTime {
   flex-shrink: 0;
   white-space: nowrap;
