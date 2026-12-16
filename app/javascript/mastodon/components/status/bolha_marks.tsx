@@ -5,7 +5,7 @@ import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import classNames from 'classnames';
 
-import { GlobeXIcon, HourglassIcon } from '@phosphor-icons/react';
+import { GlobeXIcon, HourglassIcon, LockIcon } from '@phosphor-icons/react';
 
 import type { AccountStatusShape } from '@/mastodon/models/status';
 
@@ -36,14 +36,34 @@ function useNow(refresh: number) {
 }
 
 export const StatusMarks: React.FC<{
-  status: Pick<AccountStatusShape, 'local_only' | 'expires_at'>;
+  status: Pick<
+    AccountStatusShape,
+    'local_only' | 'expires_at' | 'visibility'
+  >;
 }> = ({ status }) => {
-  if (!status.local_only && !status.expires_at) {
+  const followersOnly = status.visibility === 'private';
+
+  if (!status.local_only && !status.expires_at && !followersOnly) {
     return null;
   }
 
   return (
     <div className={classes.marks}>
+      {followersOnly && (
+        <span
+          className={classNames(
+            'status__mark--followers',
+            classes.mark,
+            classes.followersOnly,
+          )}
+        >
+          <LockIcon aria-hidden />
+          <FormattedMessage
+            id='status.followers_only_indicator'
+            defaultMessage='Followers only'
+          />
+        </span>
+      )}
       {status.local_only && (
         <span
           className={classNames(
