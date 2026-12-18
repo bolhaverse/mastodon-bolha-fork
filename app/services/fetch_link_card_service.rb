@@ -59,7 +59,7 @@ class FetchLinkCardService < BaseService
     with_redis_lock("attach_card:#{@status.id}") do
       return if @status.with_preview_card?
 
-      PreviewCardsStatus.create(status: @status, preview_card: @card, url: @original_url)
+      PreviewCardsStatus.create(status: @status, preview_card: @card, url: TrackingParams.strip(@original_url.to_s)) # bolha
       Rails.cache.delete(@status)
       Trends.links.register(@status)
     end

@@ -19,6 +19,7 @@ RSpec.describe FetchLinkCardService do
 
     expect(a_request(:get, 'http://example.com/page?id=9')).to have_been_made.at_least_once
     expect(status.reload.preview_card.url).to eq 'http://example.com/page?id=9'
+    expect(PreviewCardsStatus.find_by(status: status).url).to eq 'http://example.com/page?id=9'
   end
 
   it 'stores the card URL without the parameters a redirect adds back' do

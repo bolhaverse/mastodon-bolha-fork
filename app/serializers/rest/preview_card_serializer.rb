@@ -18,7 +18,7 @@ class REST::PreviewCardSerializer < ActiveModel::Serializer
   attribute :missing_attribution, if: :current_user?
 
   def url
-    object.original_url.presence || object.url
+    TrackingParams.strip(object.original_url.presence || object.url) # bolha: also cards attached before the strip
   end
 
   def image
