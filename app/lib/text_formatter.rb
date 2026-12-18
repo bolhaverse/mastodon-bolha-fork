@@ -54,7 +54,7 @@ class TextFormatter
     include ActionView::Helpers::TagHelper
 
     def shortened_link(url, rel_me: false)
-      url = Addressable::URI.parse(url).to_s
+      url = Addressable::URI.parse(TrackingParams.strip(url)).to_s # bolha: no tracking parameters
       rel = rel_me ? (DEFAULT_REL + %w(me)) : DEFAULT_REL
 
       prefix      = url.match(URL_PREFIX_REGEX).to_s

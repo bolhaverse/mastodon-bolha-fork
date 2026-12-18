@@ -58,6 +58,26 @@ class Sanitize
       current_node.replace(current_node.document.create_text_node(current_node.text)) unless LINK_PROTOCOLS.include?(scheme)
     end
 
+    # bolha: links lose their tracking parameters (utm_*, fbclid...) when rendered,
+    # see app/lib/tracking_params.rb. A link text that was the URL itself (what
+    # Mastodon and most servers send) is rebuilt from the clean URL.
+    TRACKING_PARAMS_TRANSFORMER = lambda do |env|
+      return unless env[:node_name] == 'a'
+
+      node = env[:node]
+      href = node['href']
+      return if href.nil? || !href.include?('?')
+
+      clean = TrackingParams.strip(href)
+      return if clean == href
+
+      node['href'] = clean
+      return unless node.text.strip == href
+
+      link = Nokogiri::HTML5.fragment(TextFormatter.shortened_link(clean)).at_css('a')
+      node.children = link.children if link
+    end
+
     UNSUPPORTED_ELEMENTS_TRANSFORMER = lambda do |env|
       return unless %w(h1 h2 h3 h4 h5 h6).include?(env[:node_name])
 
@@ -136,6 +156,7 @@ class Sanitize
         TRANSLATE_TRANSFORMER,
         MATH_TRANSFORMER,
         UNSUPPORTED_ELEMENTS_TRANSFORMER,
+        TRACKING_PARAMS_TRANSFORMER,
         UNSUPPORTED_HREF_TRANSFORMER,
       ]
     )

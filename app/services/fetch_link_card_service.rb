@@ -10,7 +10,7 @@ class FetchLinkCardService < BaseService
 
     return if @original_url.nil? || @status.with_preview_card? || @status.with_media? || @status.quote.present?
 
-    @url = @original_url.to_s
+    @url = TrackingParams.strip(@original_url.to_s) # bolha: fetch and store the card without tracking parameters
 
     with_redis_lock("fetch:#{@original_url}") do
       @card = PreviewCard.find_by(url: @url)
@@ -46,7 +46,7 @@ class FetchLinkCardService < BaseService
       # We follow redirects, and ideally we want to save the preview card for
       # the destination URL and not any link shortener in-between, so here
       # we set the URL to the one of the last response in the redirect chain
-      @url  = res.request.uri.to_s
+      @url  = TrackingParams.strip(res.request.uri.to_s) # bolha: a redirect can add them back
       @card = PreviewCard.find_or_initialize_by(url: @url) if @card.url != @url
 
       @html_charset = res.charset
