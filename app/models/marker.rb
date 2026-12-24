@@ -14,7 +14,8 @@
 #
 
 class Marker < ApplicationRecord
-  TIMELINES = %w(home notifications).freeze
+  # `notifications_bots` is the read marker of the robot tab of the notifications column
+  TIMELINES = %w(home notifications notifications_bots).freeze
 
   belongs_to :user
 

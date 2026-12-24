@@ -93,7 +93,7 @@ class Api::V2::NotificationsController < Api::BaseController
         end
       end
 
-      NotificationGroup.from_notifications(@notifications, pagination_range: pagination_range, grouped_types: params[:grouped_types])
+      NotificationGroup.from_notifications(@notifications, pagination_range: pagination_range, grouped_types: params[:grouped_types], bots: bots_param)
     end
   end
 
@@ -109,7 +109,8 @@ class Api::V2::NotificationsController < Api::BaseController
     current_account.notifications.without_suspended.browserable(
       types: Array(browserable_params[:types]),
       exclude_types: Array(browserable_params[:exclude_types]),
-      include_filtered: truthy_param?(:include_filtered)
+      include_filtered: truthy_param?(:include_filtered),
+      bots: bots_param
     )
   end
 
@@ -138,9 +139,16 @@ class Api::V2::NotificationsController < Api::BaseController
   end
 
   def pagination_params(core_params)
-    params.slice(:limit, :include_filtered, :types, :exclude_types, :grouped_types, :supported_types)
-      .permit(:limit, :include_filtered, types: [], exclude_types: [], grouped_types: [], supported_types: [])
+    params.slice(:limit, :include_filtered, :bots, :types, :exclude_types, :grouped_types, :supported_types)
+      .permit(:limit, :include_filtered, :bots, types: [], exclude_types: [], grouped_types: [], supported_types: [])
       .merge(core_params)
+  end
+
+  def bots_param
+    return if params[:bots].blank?
+    raise Mastodon::InvalidParameterError, "Invalid value for 'bots', allowed values are 'exclude' and 'only'" unless Notification::BOTS_FILTERS.include?(params[:bots])
+
+    params[:bots]
   end
 
   def expand_accounts_param

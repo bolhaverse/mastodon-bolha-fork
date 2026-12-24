@@ -35,6 +35,8 @@ export const apiFetchNotificationGroups = async (params?: {
   exclude_types?: string[];
   max_id?: string;
   since_id?: string;
+  limit?: number;
+  bots?: 'exclude' | 'only';
 }) => {
   const response = await api().request<ApiNotificationGroupsResultJSON>({
     method: 'GET',

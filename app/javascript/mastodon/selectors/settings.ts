@@ -35,9 +35,23 @@ export const selectSettingsNotificationsExcludedTypes = createSelector(
 export const selectSettingsNotificationsQuickFilterShow = (state: RootState) =>
   state.settings.getIn(['notifications', 'quickFilter', 'show']) as boolean;
 
+// Whether notifications from bots are kept in their own tab
+export const selectSettingsNotificationsBotsTab = (state: RootState) =>
+  state.settings.getIn(['notifications', 'bots', 'tab']) === true;
+
 export const selectSettingsNotificationsQuickFilterActive = (
   state: RootState,
-) => state.settings.getIn(['notifications', 'quickFilter', 'active']) as string;
+) => {
+  const active = state.settings.getIn([
+    'notifications',
+    'quickFilter',
+    'active',
+  ]) as string;
+
+  return active === 'bot' && !selectSettingsNotificationsBotsTab(state)
+    ? 'all'
+    : active;
+};
 
 export const selectSettingsNotificationsQuickFilterAdvanced = (
   state: RootState,

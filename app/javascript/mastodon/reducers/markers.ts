@@ -6,14 +6,16 @@ import { compareId } from 'mastodon/compare_id';
 const initialState = {
   home: '0',
   notifications: '0',
+  notifications_bots: '0',
 };
 
 export const markersReducer = createReducer(initialState, (builder) => {
   builder.addCase(
     submitMarkersAction.fulfilled,
-    (state, { payload: { home, notifications } }) => {
+    (state, { payload: { home, notifications, notifications_bots } }) => {
       if (home) state.home = home;
       if (notifications) state.notifications = notifications;
+      if (notifications_bots) state.notifications_bots = notifications_bots;
     },
   );
   builder.addCase(
@@ -22,7 +24,7 @@ export const markersReducer = createReducer(initialState, (builder) => {
       state,
       {
         payload: {
-          markers: { home, notifications },
+          markers: { home, notifications, notifications_bots },
         },
       },
     ) => {
@@ -33,6 +35,11 @@ export const markersReducer = createReducer(initialState, (builder) => {
         compareId(notifications.last_read_id, state.notifications) > 0
       )
         state.notifications = notifications.last_read_id;
+      if (
+        notifications_bots &&
+        compareId(notifications_bots.last_read_id, state.notifications_bots) > 0
+      )
+        state.notifications_bots = notifications_bots.last_read_id;
     },
   );
 });

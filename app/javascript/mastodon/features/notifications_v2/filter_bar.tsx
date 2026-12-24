@@ -12,9 +12,12 @@ import CollectionsIcon from '@/material-icons/400-24px/category.svg?react';
 import HomeIcon from '@/material-icons/400-24px/home-fill.svg?react';
 import InsertChartIcon from '@/material-icons/400-24px/insert_chart.svg?react';
 import PersonAddIcon from '@/material-icons/400-24px/person_add.svg?react';
+import SmartToyIcon from '@/material-icons/400-24px/smart_toy.svg?react';
 import { setNotificationsFilter } from 'mastodon/actions/notification_groups';
 import { Icon } from 'mastodon/components/icon';
+import { selectHasUnreadBotNotifications } from 'mastodon/selectors/notifications';
 import {
+  selectSettingsNotificationsBotsTab,
   selectSettingsNotificationsQuickFilterActive,
   selectSettingsNotificationsQuickFilterAdvanced,
 } from 'mastodon/selectors/settings';
@@ -36,6 +39,11 @@ const tooltips = defineMessages({
   statuses: {
     id: 'notifications.filter.statuses',
     defaultMessage: 'Updates from people you follow',
+  },
+  bots: { id: 'notifications.filter.bots', defaultMessage: 'Bots' },
+  botsUnread: {
+    id: 'notifications.filter.bots_unread',
+    defaultMessage: 'Bots (new notifications)',
   },
 });
 
@@ -61,6 +69,31 @@ const BarButton: React.FC<
     >
       {children}
     </button>
+  );
+};
+
+const BotsButton: React.FC<{ selectedFilter: string }> = ({
+  selectedFilter,
+}) => {
+  const intl = useIntl();
+  const enabled = useAppSelector(selectSettingsNotificationsBotsTab);
+  const hasUnread = useAppSelector(selectHasUnreadBotNotifications);
+
+  if (!enabled) return null;
+
+  return (
+    <BarButton
+      selectedFilter={selectedFilter}
+      type='bot'
+      title={intl.formatMessage(
+        hasUnread ? tooltips.botsUnread : tooltips.bots,
+      )}
+    >
+      <span className='notification__filter-bar__bots'>
+        <Icon id='bot' icon={SmartToyIcon} />
+        {hasUnread && <span className='notification__filter-bar__unread' />}
+      </span>
+    </BarButton>
   );
 };
 
@@ -139,6 +172,7 @@ export const FilterBar: React.FC = () => {
         >
           <Icon id='collections' icon={CollectionsIcon} />
         </BarButton>
+        <BotsButton selectedFilter={selectedFilter} />
       </div>
     );
   else
@@ -156,6 +190,7 @@ export const FilterBar: React.FC = () => {
             defaultMessage='Mentions'
           />
         </BarButton>
+        <BotsButton selectedFilter={selectedFilter} />
       </div>
     );
 };

@@ -328,6 +328,68 @@ RSpec.describe 'Notifications' do
       end
     end
 
+    context 'with bots param' do
+      let(:bot) { Fabricate(:account, actor_type: 'Service', username: 'robot') }
+      let(:status) { user.account.statuses.first }
+      let(:params) { { bots: bots } }
+      let(:groups) { response.parsed_body[:notification_groups] }
+      let(:favourites) { groups.find { |group| group[:type] == 'favourite' } }
+
+      before do
+        PostStatusService.new.call(bot, text: 'Beep @alice')
+        FavouriteService.new.call(bot, status)
+      end
+
+      context 'when only bots are requested' do
+        let(:bots) { 'only' }
+
+        it 'returns bots only, including within groups' do
+          subject
+
+          expect(response).to have_http_status(200)
+          expect(groups.pluck(:type)).to contain_exactly('mention', 'favourite')
+          expect(groups.flat_map { |group| group[:sample_account_ids] }.uniq).to eq [bot.id.to_s]
+          expect(favourites[:notifications_count]).to eq 1
+          expect(response.headers['Link'].to_s).to include('bots=only')
+        end
+      end
+
+      context 'when bots are excluded' do
+        let(:bots) { 'exclude' }
+
+        it 'returns everything else, and does not count bots within groups' do
+          subject
+
+          expect(response).to have_http_status(200)
+          expect(groups.flat_map { |group| group[:sample_account_ids] }).to_not include(bot.id.to_s)
+          expect(groups.pluck(:type)).to include('mention', 'favourite', 'follow', 'reblog')
+          expect(favourites[:notifications_count]).to eq favourites[:sample_account_ids].size
+        end
+      end
+
+      context 'when the bot triggers a staff notification' do
+        let(:bots) { 'only' }
+
+        before { Fabricate(:notification, account: user.account, activity: Fabricate(:report, account: bot), type: 'admin.report') }
+
+        it 'does not treat it as a bot notification' do
+          subject
+
+          expect(groups.pluck(:type)).to_not include('admin.report')
+        end
+      end
+
+      context 'with an invalid value' do
+        let(:bots) { 'maybe' }
+
+        it 'returns http bad request' do
+          subject
+
+          expect(response).to have_http_status(400)
+        end
+      end
+    end
+
     context 'when passing an invalid value for "expand_accounts"' do
       let(:params) { { expand_accounts: 'unknown_foobar' } }
 

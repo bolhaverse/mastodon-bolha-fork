@@ -31,6 +31,15 @@ RSpec.describe 'API Markers' do
   end
 
   describe 'POST /api/v1/markers' do
+    context 'with the marker of the bots tab' do
+      it 'creates a marker of its own' do
+        post '/api/v1/markers', headers: headers, params: { notifications_bots: { last_read_id: '69420' } }
+
+        expect(response).to have_http_status(200)
+        expect(user.markers.pluck(:timeline, :last_read_id)).to eq [['notifications_bots', 69_420]]
+      end
+    end
+
     context 'when no marker exists' do
       subject { post '/api/v1/markers', headers: headers, params: { home: { last_read_id: '69420' } } }
 

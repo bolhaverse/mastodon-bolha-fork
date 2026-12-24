@@ -16,6 +16,7 @@ import type { ApiStatusJSON } from 'mastodon/api_types/statuses';
 import { usePendingItems } from 'mastodon/initial_state';
 import type { NotificationGap } from 'mastodon/reducers/notification_groups';
 import {
+  selectSettingsNotificationsBotsTab,
   selectSettingsNotificationsExcludedTypes,
   selectSettingsNotificationsGroupFollows,
   selectSettingsNotificationsQuickFilterActive,
@@ -28,10 +29,11 @@ import {
 } from 'mastodon/store/typed_functions';
 
 import { fetchAccountsForCollectionPreview } from '../reducers/slices/collections';
+import { isBotNotification } from '../utils/bot_notifications';
 
 import { importFetchedAccounts, importFetchedStatuses } from './importer';
 import { NOTIFICATIONS_FILTER_SET } from './notifications';
-import { saveSettings } from './settings';
+import { changeSetting, saveSettings } from './settings';
 
 function notificationTypeForFilter(type: NotificationType) {
   if (type === 'quoted_update') return 'update';
@@ -62,10 +64,46 @@ function excludeAllTypesExcept(filter: string) {
 function getExcludedTypes(state: RootState) {
   const activeFilter = selectSettingsNotificationsQuickFilterActive(state);
 
-  return activeFilter === 'all'
+  return activeFilter === 'all' || activeFilter === 'bot'
     ? selectSettingsNotificationsExcludedTypes(state)
     : excludeAllTypesExcept(activeFilter);
 }
+
+function getBotsParam(state: RootState) {
+  if (!selectSettingsNotificationsBotsTab(state)) return undefined;
+
+  return selectSettingsNotificationsQuickFilterActive(state) === 'bot'
+    ? 'only'
+    : 'exclude';
+}
+
+// Tells the reducer whether the list being shown is the robot tab,
+// which has its own read marker
+export const setBotsView = createAction<boolean>(
+  'notificationGroups/setBotsView',
+);
+
+export const receiveBotNotification = createAction<string>(
+  'notificationGroups/receiveBot',
+);
+
+// Only used to know if there is something new in the robot tab
+const fetchLatestBotNotification = createDataLoadingThunk(
+  'notificationGroups/fetchLatestBot',
+  async (_params, { getState }) =>
+    apiFetchNotificationGroups({
+      exclude_types: selectSettingsNotificationsExcludedTypes(getState()),
+      bots: 'only',
+      limit: 1,
+    }),
+  ({ notifications }, { dispatch, discardLoadData }) => {
+    const latestId = notifications[0]?.page_max_id;
+    if (latestId) dispatch(receiveBotNotification(latestId));
+
+    return discardLoadData;
+  },
+  { useLoadingBar: false },
+);
 
 function dispatchAssociatedRecords(
   dispatch: AppDispatch,
@@ -113,12 +151,20 @@ function selectNotificationGroupedTypes(state: RootState) {
 
 export const fetchNotifications = createDataLoadingThunk(
   'notificationGroups/fetch',
-  async (_params, { getState }) =>
-    apiFetchNotificationGroups({
+  async (_params, { getState }) => {
+    const bots = getBotsParam(getState());
+    const result = await apiFetchNotificationGroups({
       grouped_types: selectNotificationGroupedTypes(getState()),
       exclude_types: getExcludedTypes(getState()),
-    }),
-  ({ notifications, accounts, statuses }, { dispatch }) => {
+      bots,
+    });
+
+    return { ...result, bots };
+  },
+  ({ notifications, accounts, statuses, bots }, { dispatch }) => {
+    dispatch(setBotsView(bots === 'only'));
+    if (bots === 'exclude') void dispatch(fetchLatestBotNotification());
+
     dispatch(importFetchedAccounts(accounts));
     dispatch(importFetchedStatuses(statuses));
     dispatchAssociatedRecords(dispatch, notifications);
@@ -142,6 +188,7 @@ export const fetchNotificationsGap = createDataLoadingThunk(
       grouped_types: selectNotificationGroupedTypes(getState()),
       max_id: params.gap.maxId,
       exclude_types: getExcludedTypes(getState()),
+      bots: getBotsParam(getState()),
     }),
   ({ notifications, accounts, statuses }, { dispatch }) => {
     dispatch(importFetchedAccounts(accounts));
@@ -159,6 +206,7 @@ export const pollRecentNotifications = createDataLoadingThunk(
       grouped_types: selectNotificationGroupedTypes(getState()),
       max_id: undefined,
       exclude_types: getExcludedTypes(getState()),
+      bots: getBotsParam(getState()),
       // In slow mode, we don't want to include notifications that duplicate the already-displayed ones
       since_id: usePendingItems
         ? getState().notificationGroups.groups.find(
@@ -186,8 +234,12 @@ export const processNewNotificationForGroups = createAppAsyncThunk(
     const activeFilter = selectSettingsNotificationsQuickFilterActive(state);
     const notificationShows = selectSettingsNotificationsShows(state);
 
+    const forBotsTab =
+      selectSettingsNotificationsBotsTab(state) &&
+      isBotNotification(notification);
+
     const showInColumn =
-      activeFilter === 'all'
+      activeFilter === 'all' || forBotsTab
         ? notificationShows[notificationTypeForFilter(notification.type)] !==
           false
         : activeFilter === notificationTypeForQuickFilter(notification.type);
@@ -208,6 +260,12 @@ export const processNewNotificationForGroups = createAppAsyncThunk(
       if (filters.some((result) => result.filter.filter_action === 'hide')) {
         return;
       }
+    }
+
+    if (forBotsTab) {
+      dispatch(receiveBotNotification(notification.id));
+
+      if (activeFilter !== 'bot') return;
     }
 
     dispatchAssociatedRecords(dispatch, [notification]);
@@ -245,6 +303,24 @@ export const setNotificationsFilter = createAppAsyncThunk(
     });
     void dispatch(fetchNotifications());
     dispatch(saveSettings());
+  },
+);
+
+export const setNotificationsBotsTab = createAppAsyncThunk(
+  'notifications/botsTab/set',
+  ({ enabled }: { enabled: boolean }, { dispatch, getState }) => {
+    if (selectSettingsNotificationsBotsTab(getState()) === enabled) return;
+
+    const activeFilter =
+      selectSettingsNotificationsQuickFilterActive(getState());
+
+    dispatch(changeSetting(['notifications', 'bots', 'tab'], enabled));
+    // Leaves the robot tab if it is going away, and loads the list again
+    void dispatch(
+      setNotificationsFilter({
+        filterType: activeFilter === 'bot' ? 'all' : activeFilter,
+      }),
+    );
   },
 );
 

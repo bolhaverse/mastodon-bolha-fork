@@ -48,6 +48,7 @@ import {
   selectPendingNotificationGroupsCount,
   selectPendingNotificationsCount,
   selectNotificationGroups,
+  selectReadMarkerId,
 } from 'mastodon/selectors/notifications';
 import {
   selectNeedsNotificationPermission,
@@ -120,7 +121,7 @@ export const Notifications: React.FC<{
 
   const lastReadId = useAppSelector((s) =>
     selectSettingsNotificationsShowUnread(s)
-      ? s.notificationGroups.readMarkerId
+      ? selectReadMarkerId(s)
       : '0',
   );
 

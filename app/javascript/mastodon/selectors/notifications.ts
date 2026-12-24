@@ -17,7 +17,7 @@ const filterNotificationsByAllowedTypes = (
   excludedTypes: string[],
   notifications: (NotificationGroup | NotificationGap)[],
 ) => {
-  if (!showFilterBar || allowedType === 'all') {
+  if (!showFilterBar || allowedType === 'all' || allowedType === 'bot') {
     // used if user changed the notification settings after loading the notifications from the server
     // otherwise a list of notifications will come pre-filtered from the backend
     // we need to turn it off for FilterBar in order not to block ourselves from seeing a specific category
@@ -56,9 +56,28 @@ const selectPendingNotificationGroups = createSelector(
   filterNotificationsByAllowedTypes,
 );
 
+// The robot tab has its own read marker
+const selectLastReadId = ({ notificationGroups }: RootState) =>
+  notificationGroups.botsView
+    ? notificationGroups.botsLastReadId
+    : notificationGroups.lastReadId;
+
+export const selectReadMarkerId = ({ notificationGroups }: RootState) =>
+  notificationGroups.botsView
+    ? notificationGroups.botsReadMarkerId
+    : notificationGroups.readMarkerId;
+
+export const selectHasUnreadBotNotifications = ({
+  notificationGroups,
+}: RootState) =>
+  compareId(
+    notificationGroups.botsLatestId,
+    notificationGroups.botsLastReadId,
+  ) > 0;
+
 export const selectUnreadNotificationGroupsCount = createSelector(
   [
-    (s: RootState) => s.notificationGroups.lastReadId,
+    selectLastReadId,
     selectNotificationGroups,
     selectPendingNotificationGroups,
   ],
@@ -82,10 +101,7 @@ export const selectUnreadNotificationGroupsCount = createSelector(
 
 // Whether there is any unread notification according to the user-facing state
 export const selectPendingNotificationsCount = createSelector(
-  [
-    (s: RootState) => s.notificationGroups.readMarkerId,
-    selectNotificationGroups,
-  ],
+  [selectReadMarkerId, selectNotificationGroups],
   (notificationMarker, groups) => {
     return groups
       .map(

@@ -7,6 +7,7 @@ import InventoryIcon from '@/material-icons/400-24px/inventory_2.svg?react';
 import PersonAlertIcon from '@/material-icons/400-24px/person_alert.svg?react';
 import ShieldQuestionIcon from '@/material-icons/400-24px/shield_question.svg?react';
 import { closeModal } from 'mastodon/actions/modal';
+import { setNotificationsBotsTab } from 'mastodon/actions/notification_groups';
 import { updateNotificationsPolicy } from 'mastodon/actions/notification_policies';
 import { Button } from 'mastodon/components/button';
 import { Icon } from 'mastodon/components/icon';
@@ -28,11 +29,15 @@ export const IgnoreNotificationsModal: React.FC<{ filterType: FilterType }> = ({
   const handleClick = useCallback(() => {
     dispatch(closeModal({ modalType: undefined, ignoreFocus: false }));
     void dispatch(updateNotificationsPolicy({ [filterType]: 'drop' }));
+    if (filterType === 'for_bots')
+      void dispatch(setNotificationsBotsTab({ enabled: false }));
   }, [dispatch, filterType]);
 
   const handleSecondaryClick = useCallback(() => {
     dispatch(closeModal({ modalType: undefined, ignoreFocus: false }));
     void dispatch(updateNotificationsPolicy({ [filterType]: 'filter' }));
+    if (filterType === 'for_bots')
+      void dispatch(setNotificationsBotsTab({ enabled: false }));
   }, [dispatch, filterType]);
 
   const handleCancel = useCallback(() => {

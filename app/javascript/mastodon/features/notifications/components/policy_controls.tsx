@@ -3,7 +3,9 @@ import { useCallback } from 'react';
 import { useIntl, defineMessages, FormattedMessage } from 'react-intl';
 
 import { openModal } from 'mastodon/actions/modal';
+import { setNotificationsBotsTab } from 'mastodon/actions/notification_groups';
 import { updateNotificationsPolicy } from 'mastodon/actions/notification_policies';
+import { selectSettingsNotificationsBotsTab } from 'mastodon/selectors/settings';
 import type { AppDispatch } from 'mastodon/store';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
 
@@ -14,6 +16,14 @@ const messages = defineMessages({
   accept_hint: {
     id: 'notifications.policy.accept_hint',
     defaultMessage: 'Show in notifications',
+  },
+  botsTab: {
+    id: 'notifications.policy.bots_tab',
+    defaultMessage: 'Bots tab',
+  },
+  botsTabHint: {
+    id: 'notifications.policy.bots_tab_hint',
+    defaultMessage: 'Show only in their own tab, out of the other ones',
   },
   filter: { id: 'notifications.policy.filter', defaultMessage: 'Filter' },
   filter_hint: {
@@ -88,9 +98,15 @@ export const PolicyControls: React.FC = () => {
     [dispatch],
   );
 
+  const botsTab = useAppSelector(selectSettingsNotificationsBotsTab);
+
   const handleFilterBots = useCallback(
     (value: string) => {
-      changeFilter(dispatch, 'for_bots', value);
+      // The tab is a display setting, the notifications themselves are accepted
+      if (value !== 'drop')
+        void dispatch(setNotificationsBotsTab({ enabled: value === 'tab' }));
+
+      changeFilter(dispatch, 'for_bots', value === 'tab' ? 'accept' : value);
     },
     [dispatch],
   );
@@ -113,6 +129,16 @@ export const PolicyControls: React.FC = () => {
       text: intl.formatMessage(messages.drop),
       meta: intl.formatMessage(messages.drop_hint),
     },
+  ];
+
+  const botsOptions = [
+    ...options.slice(0, 1),
+    {
+      value: 'tab',
+      text: intl.formatMessage(messages.botsTab),
+      meta: intl.formatMessage(messages.botsTabHint),
+    },
+    ...options.slice(1),
   ];
 
   return (
@@ -218,9 +244,13 @@ export const PolicyControls: React.FC = () => {
         />
 
         <SelectWithLabel
-          value={notificationPolicy.for_bots}
+          value={
+            botsTab && notificationPolicy.for_bots === 'accept'
+              ? 'tab'
+              : notificationPolicy.for_bots
+          }
           onChange={handleFilterBots}
-          options={options}
+          options={botsOptions}
           label={
             <FormattedMessage
               id='notifications.policy.filter_bots_title'

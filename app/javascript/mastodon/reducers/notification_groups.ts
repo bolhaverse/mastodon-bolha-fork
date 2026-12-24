@@ -21,6 +21,8 @@ import {
   unmountNotifications,
   refreshStaleNotificationGroups,
   pollRecentNotifications,
+  setBotsView,
+  receiveBotNotification,
 } from 'mastodon/actions/notification_groups';
 import {
   disconnectTimeline,
@@ -55,6 +57,10 @@ interface NotificationGroupsState {
   isLoading: boolean;
   lastReadId: string;
   readMarkerId: string;
+  botsView: boolean;
+  botsLastReadId: string;
+  botsReadMarkerId: string;
+  botsLatestId: string;
   mounted: number;
   isTabVisible: boolean;
   mergedNotifications: 'ok' | 'pending' | 'needs-reload';
@@ -70,6 +76,11 @@ const initialState: NotificationGroupsState = {
   // The following properties are used to track unread notifications
   lastReadId: '0', // used internally for unread notifications
   readMarkerId: '0', // user-facing and updated when focus changes
+  // The robot tab is read separately from everything else
+  botsView: false, // whether `groups` currently holds the robot tab
+  botsLastReadId: '0',
+  botsReadMarkerId: '0',
+  botsLatestId: '0', // most recent notification from a bot, displayed or not
   mounted: 0, // number of mounted notification list components, usually 0 or 1
   isTabVisible: true,
 };
@@ -263,16 +274,19 @@ function trimNotifications(state: NotificationGroupsState) {
   }
 }
 
+// Read markers of the list currently held in `groups`
+function markerKeys({ botsView }: NotificationGroupsState) {
+  return botsView
+    ? ({ lastRead: 'botsLastReadId', readMarker: 'botsReadMarkerId' } as const)
+    : ({ lastRead: 'lastReadId', readMarker: 'readMarkerId' } as const);
+}
+
 function shouldMarkNewNotificationsAsRead(
-  {
-    isTabVisible,
-    scrolledToTop,
-    mounted,
-    lastReadId,
-    groups,
-  }: NotificationGroupsState,
+  state: NotificationGroupsState,
   ignoreScroll = false,
 ) {
+  const { isTabVisible, scrolledToTop, mounted, groups } = state;
+  const lastReadId = state[markerKeys(state).lastRead];
   const isMounted = mounted > 0;
   const oldestGroup = groups.findLast(isNotificationGroup);
   const hasMore = groups.at(-1)?.type === 'gap';
@@ -295,18 +309,20 @@ function updateLastReadId(
   group?: NotificationGroup,
 ) {
   if (shouldMarkNewNotificationsAsRead(state)) {
+    const { lastRead } = markerKeys(state);
     group = group ?? state.groups.find(isNotificationGroup);
     if (
       group?.page_max_id &&
-      compareId(state.lastReadId, group.page_max_id) < 0
+      compareId(state[lastRead], group.page_max_id) < 0
     )
-      state.lastReadId = group.page_max_id;
+      state[lastRead] = group.page_max_id;
   }
 }
 
 function commitLastReadId(state: NotificationGroupsState) {
   if (shouldMarkNewNotificationsAsRead(state)) {
-    state.readMarkerId = state.lastReadId;
+    const { lastRead, readMarker } = markerKeys(state);
+    state[readMarker] = state[lastRead];
   }
 }
 
@@ -436,6 +452,18 @@ export const notificationGroupsReducer = createReducer<NotificationGroupsState>(
   initialState,
   (builder) => {
     builder
+      .addCase(setBotsView, (state, action) => {
+        if (state.botsView === action.payload) return;
+
+        // What is loaded belongs to the other list, it must not move this one's marker
+        state.botsView = action.payload;
+        state.groups = [];
+        state.pendingGroups = [];
+      })
+      .addCase(receiveBotNotification, (state, action) => {
+        if (compareId(state.botsLatestId, action.payload) < 0)
+          state.botsLatestId = action.payload;
+      })
       .addCase(fetchNotifications.fulfilled, (state, action) => {
         state.groups = action.payload.map((json) =>
           json.type === 'gap' ? json : createNotificationGroupFromJSON(json),
@@ -560,15 +588,16 @@ export const notificationGroupsReducer = createReducer<NotificationGroupsState>(
       })
       .addCase(markNotificationsAsRead, (state) => {
         const mostRecentGroup = state.groups.find(isNotificationGroup);
+        const { lastRead, readMarker } = markerKeys(state);
         if (
           mostRecentGroup?.page_max_id &&
-          compareId(state.lastReadId, mostRecentGroup.page_max_id) < 0
+          compareId(state[lastRead], mostRecentGroup.page_max_id) < 0
         )
-          state.lastReadId = mostRecentGroup.page_max_id;
+          state[lastRead] = mostRecentGroup.page_max_id;
 
         // We don't call `commitLastReadId`, because that is conditional
         // and we want to unconditionally update the state instead.
-        state.readMarkerId = state.lastReadId;
+        state[readMarker] = state[lastRead];
       })
       .addCase(fetchMarkers.fulfilled, (state, action) => {
         if (
@@ -581,6 +610,15 @@ export const notificationGroupsReducer = createReducer<NotificationGroupsState>(
           state.lastReadId = action.payload.markers.notifications.last_read_id;
           state.readMarkerId =
             action.payload.markers.notifications.last_read_id;
+        }
+
+        const botsMarker = action.payload.markers.notifications_bots;
+        if (
+          botsMarker &&
+          compareId(state.botsLastReadId, botsMarker.last_read_id) < 0
+        ) {
+          state.botsLastReadId = botsMarker.last_read_id;
+          state.botsReadMarkerId = botsMarker.last_read_id;
         }
       })
       .addCase(mountNotifications.fulfilled, (state) => {

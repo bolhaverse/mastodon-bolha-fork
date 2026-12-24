@@ -5206,6 +5206,25 @@ a.status-card {
   }
 }
 
+.notification__filter-bar__bots {
+  display: inline-block;
+  position: relative;
+}
+
+.notification__filter-bar__unread {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-brand);
+
+  @media (forced-colors: active) {
+    background: Highlight;
+  }
+}
+
 .notification__filter-bar,
 .account__section-headline {
   border-bottom: 1px solid var(--color-border-primary);

@@ -107,6 +107,19 @@ class Notification < ApplicationRecord
 
   TYPES = PROPERTIES.keys.freeze
 
+  # Values of the `bots` parameter of the grouped notifications API
+  BOTS_FILTERS = %w(exclude only).freeze
+
+  # Staff and system notifications are never treated as coming from a bot.
+  # Please update app/javascript/mastodon/utils/bot_notifications.ts if you change this
+  NEVER_FROM_BOT_TYPES = %i(
+    admin.sign_up
+    admin.report
+    moderation_warning
+    severed_relationships
+    annual_report
+  ).freeze
+
   TARGET_STATUS_INCLUDES_BY_TYPE = {
     status: :status,
     reblog: [status: :reblog],
@@ -142,6 +155,8 @@ class Notification < ApplicationRecord
   validates :type, inclusion: { in: TYPES }
 
   scope :without_suspended, -> { joins(:from_account).merge(Account.without_suspended) }
+  scope :from_bots, -> { where(from_bot_condition) }
+  scope :not_from_bots, -> { where.not(from_bot_condition) }
 
   def type
     @type ||= (super || LEGACY_TYPE_CLASS_MAP[activity_type]).to_sym
@@ -174,7 +189,19 @@ class Notification < ApplicationRecord
   end
 
   class << self
-    def browserable(types: [], exclude_types: [], from_account_id: nil, include_filtered: false)
+    # Always true or false, never NULL, so that it can safely be negated
+    # A scalar subquery on purpose: PostgreSQL runs `NOT EXISTS` as a scan of the whole accounts table here
+    def from_bot_condition
+      sanitize_sql_array([<<~SQL.squish, { actor_types: Account::AUTOMATED_ACTOR_TYPES, types: NEVER_FROM_BOT_TYPES }])
+        (
+          notifications.from_account_id <> notifications.account_id
+          AND COALESCE(notifications.type, '') NOT IN (:types)
+          AND COALESCE((SELECT bot_accounts.actor_type FROM accounts AS bot_accounts WHERE bot_accounts.id = notifications.from_account_id), '') IN (:actor_types)
+        )
+      SQL
+    end
+
+    def browserable(types: [], exclude_types: [], from_account_id: nil, include_filtered: false, bots: nil)
       requested_types = if types.empty?
                           TYPES
                         else
@@ -187,6 +214,8 @@ class Notification < ApplicationRecord
         scope.merge!(where(filtered: false)) unless include_filtered || from_account_id.present?
         scope.merge!(where(from_account_id: from_account_id)) if from_account_id.present?
         scope.merge!(where(type: requested_types)) unless requested_types.size == TYPES.size
+        scope.merge!(from_bots) if bots == 'only'
+        scope.merge!(not_from_bots) if bots == 'exclude'
       end
     end
 

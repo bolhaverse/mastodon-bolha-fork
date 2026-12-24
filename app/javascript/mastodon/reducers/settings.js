@@ -52,6 +52,10 @@ const initialState = ImmutableMap({
       advanced: false,
     }),
 
+    bots: ImmutableMap({
+      tab: false,
+    }),
+
     dismissPermissionBanner: false,
     showUnread: true,
     minimizeFilteredBanner: false,

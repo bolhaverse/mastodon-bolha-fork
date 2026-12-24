@@ -78,7 +78,11 @@ function getLastNotificationId(state: RootState): string | undefined {
 }
 
 const buildPostMarkersParams = (state: RootState) => {
-  const params = {} as { home?: MarkerParam; notifications?: MarkerParam };
+  const params = {} as {
+    home?: MarkerParam;
+    notifications?: MarkerParam;
+    notifications_bots?: MarkerParam;
+  };
 
   const lastNotificationId = getLastNotificationId(state);
 
@@ -91,18 +95,31 @@ const buildPostMarkersParams = (state: RootState) => {
     };
   }
 
+  const lastBotNotificationId = state.notificationGroups.botsLastReadId;
+
+  if (compareId(lastBotNotificationId, state.markers.notifications_bots) > 0) {
+    params.notifications_bots = {
+      last_read_id: lastBotNotificationId,
+    };
+  }
+
   return params;
 };
 
 export const submitMarkersAction = createAppAsyncThunk<{
   home: string | undefined;
   notifications: string | undefined;
+  notifications_bots: string | undefined;
 }>('markers/submitAction', async (_args, { getState }) => {
   const accessToken = getAccessToken();
   const params = buildPostMarkersParams(getState());
 
   if (Object.keys(params).length === 0 || !accessToken || accessToken === '') {
-    return { home: undefined, notifications: undefined };
+    return {
+      home: undefined,
+      notifications: undefined,
+      notifications_bots: undefined,
+    };
   }
 
   await api().post<MarkerJSON>('/api/v1/markers', params);
@@ -110,6 +127,7 @@ export const submitMarkersAction = createAppAsyncThunk<{
   return {
     home: params.home?.last_read_id,
     notifications: params.notifications?.last_read_id,
+    notifications_bots: params.notifications_bots?.last_read_id,
   };
 });
 
@@ -138,7 +156,7 @@ export const submitMarkers = createAppAsyncThunk(
 export const fetchMarkers = createAppAsyncThunk('markers/fetch', async () => {
   const response = await api().get<Record<string, MarkerJSON>>(
     `/api/v1/markers`,
-    { params: { timeline: ['notifications'] } },
+    { params: { timeline: ['notifications', 'notifications_bots'] } },
   );
 
   return { markers: response.data };
