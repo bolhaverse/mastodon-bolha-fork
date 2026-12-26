@@ -55,12 +55,23 @@ git log v5.0.4..bolha-5.0.4
 
 `vX.Y.Z-bolha-prod-N` tags mark what went to production.
 
-## Run it
+## Container images
 
-Ready-made images (linux/amd64, no login needed) replace the upstream ones in your
-`docker-compose.yml`. Use the same Mastodon version you already run, back up the database, swap the
-web, sidekiq and streaming images together and run the migrations. The current tags and the steps
-are at [custom.bolha.us](https://custom.bolha.us/en/).
+The images are in our public registry; pulling needs no account. There are two per release, as in
+upstream Mastodon, built for linux/amd64:
+
+| Image | Used by |
+|---|---|
+| `registry.gutocarvalho.net/images/mastodon:vX.Y.Z-web-bolha-prod-N` | web and sidekiq |
+| `registry.gutocarvalho.net/images/mastodon:vX.Y.Z-streaming-prod-N` | streaming |
+
+There is no `latest` tag, and older builds are removed over time: pick the current tags at
+[custom.bolha.us](https://custom.bolha.us/en/) or in the
+[list of tags](https://gitlab.gutocarvalho.net/images/mastodon/container_registry).
+
+They replace the upstream images in your `docker-compose.yml`. Use the same Mastodon version you
+already run, back up the database, swap the web, sidekiq and streaming images together and run the
+migrations; the steps are at [custom.bolha.us](https://custom.bolha.us/en/).
 
 ## Credits and license
 
