@@ -1,3 +1,78 @@
+# Mastodon, bolha build
+
+The [Mastodon](https://github.com/mastodon/mastodon) that runs [bolha.us](https://bolha.us), with
+posts and bios of up to 2400 characters, 24 profile fields, polls with 12 options, Markdown,
+self-destructing posts, local-only posts, links without trackers, a notifications tab for bots,
+lighter photos and videos, and our own theme, [Bolha UI](https://ui.bolha.us/en/). Everything else
+is the upstream code of each release. This is an independent build, not affiliated with the Mastodon
+project.
+
+**The full tour, with details and screenshots: [custom.bolha.us](https://custom.bolha.us/en/)**
+([em português](https://custom.bolha.us)).
+
+The canonical repository is
+[open/custom/mastodon](https://gitlab.gutocarvalho.net/open/custom/mastodon) on our GitLab; on
+GitHub it is a read-only mirror.
+
+## What changes
+
+| | Upstream | Here |
+|---|---|---|
+| Post length | 500 characters | 2400 |
+| Bio | 500 characters | 2400 |
+| Profile fields | 4 | 24 |
+| Pinned posts | 5 | 12 |
+| Poll options | 4, of 50 characters | 12, of 60 |
+| Short mutes | 6 hours and up | also 10, 30 and 60 minutes |
+| API rate limits | default | doubled (sign-in and sign-up unchanged) |
+
+**Writing**
+- Markdown posts: headings, lists and highlighted code
+- Self-destructing posts, from 15 minutes to 24 hours
+- Local-only posts, which never federate
+- An optional window that asks who can see each new post
+
+**Reading**
+- Posts collapse only above 100 lines
+- Exact post time and visibility icons in color
+- A "Don't want to see" button on each post
+- An optional notifications tab for bots
+- Links shown without `utm_*`, `fbclid` and other trackers
+- [Bolha UI](https://ui.bolha.us/en/), our theme, in 8 colors
+
+**Media**
+- Large PNG photos are stored as JPEG
+- Uploaded videos are kept to 1920 px and about 5.5 Mbit/s
+
+## Branches and tags
+
+Each release is a branch, `bolha-X.Y.Z`: the upstream tag `vX.Y.Z` with our commits on top. The
+newest one is the default branch. To read exactly what we change in 5.0.4:
+
+```bash
+git log v5.0.4..bolha-5.0.4
+```
+
+`vX.Y.Z-bolha-prod-N` tags mark what went to production.
+
+## Run it
+
+Ready-made images (linux/amd64, no login needed) replace the upstream ones in your
+`docker-compose.yml`. Use the same Mastodon version you already run, back up the database, swap the
+web, sidekiq and streaming images together and run the migrations. The current tags and the steps
+are at [custom.bolha.us](https://custom.bolha.us/en/).
+
+## Credits and license
+
+Markdown, local-only posts and colored visibility icons come from
+[glitch-soc](https://github.com/glitch-soc/mastodon); the tracker list comes from
+[yonder](https://git.platypush.tech/blacklight/yonder). Same license as Mastodon:
+[AGPL-3.0](LICENSE).
+
+The upstream README follows.
+
+---
+
 > [!NOTE]
 > Want to learn more about Mastodon?
 > Click below to find out more in a video.
