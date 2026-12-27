@@ -29,6 +29,12 @@ class UserPolicy < ApplicationPolicy
     role.can?(:manage_user_access) && !record.confirmed?
   end
 
+  # Bolha: confirming through the API, for whoever may approve sign-ups. Only an approved
+  # account still waiting for its first confirmation.
+  def confirm_approved?
+    role.can?(:manage_users) && record.approved? && !record.confirmed?
+  end
+
   def enable?
     role.can?(:manage_users)
   end
