@@ -267,6 +267,7 @@ namespace :api, format: false do
           post :unsilence
           post :unsuspend
           post :approve
+          post :confirm
           post :reject
         end
 

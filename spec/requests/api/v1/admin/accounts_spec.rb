@@ -191,6 +191,70 @@ RSpec.describe 'Accounts' do
     end
   end
 
+  describe 'POST /api/v1/admin/accounts/:id/confirm' do
+    subject do
+      post "/api/v1/admin/accounts/#{account.id}/confirm", params: { email: email }, headers: headers
+    end
+
+    let(:account) { Fabricate(:user, confirmed_at: nil, approved: true).account }
+    let(:email) { account.user.email }
+
+    it_behaves_like 'forbidden for wrong scope', 'write write:accounts read admin:read'
+    it_behaves_like 'forbidden for wrong role', ''
+
+    it 'confirms the e-mail and logs action', :aggregate_failures do
+      subject
+
+      expect(response).to have_http_status(200)
+      expect(account.user.reload).to be_confirmed
+      expect(latest_admin_action_log)
+        .to have_attributes(action: eq(:confirm), account_id: eq(user.account_id), target_id: eq(account.user.id))
+    end
+
+    context 'with a role that can only manage users' do
+      let(:user) { Fabricate(:user, role: Fabricate(:user_role, permissions: UserRole::FLAGS[:manage_users])) }
+
+      it 'confirms the e-mail' do
+        subject
+
+        expect(response).to have_http_status(200)
+        expect(account.user.reload).to be_confirmed
+      end
+    end
+
+    context 'with another address' do
+      let(:email) { 'someone@else.example' }
+
+      it 'changes nothing', :aggregate_failures do
+        subject
+
+        expect(response).to have_http_status(422)
+        expect(account.user.reload).to_not be_confirmed
+      end
+    end
+
+    context 'when the account is not approved' do
+      before { account.user.update!(approved: false) }
+
+      it 'changes nothing', :aggregate_failures do
+        subject
+
+        expect(response).to have_http_status(403)
+        expect(account.user.reload).to_not be_confirmed
+      end
+    end
+
+    context 'when the e-mail is already confirmed' do
+      let(:account) { Fabricate(:account) }
+
+      it 'returns http forbidden' do
+        subject
+
+        expect(response).to have_http_status(403)
+      end
+    end
+  end
+
   describe 'POST /api/v1/admin/accounts/:id/reject' do
     subject do
       post "/api/v1/admin/accounts/#{account.id}/reject", headers: headers

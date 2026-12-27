@@ -11,7 +11,7 @@ class Api::V1::Admin::AccountsController < Api::BaseController
   before_action -> { authorize_if_got_token! :'admin:write', :'admin:write:accounts' }, except: [:index, :show]
   before_action :set_accounts, only: :index
   before_action :set_account, except: :index
-  before_action :require_local_account!, only: [:enable, :approve, :reject]
+  before_action :require_local_account!, only: [:enable, :approve, :confirm, :reject]
 
   after_action :verify_authorized
   after_action :insert_pagination_headers, only: :index
@@ -56,6 +56,21 @@ class Api::V1::Admin::AccountsController < Api::BaseController
     authorize @account.user, :approve?
     @account.user.approve!
     log_action :approve, @account.user
+    render json: @account, serializer: REST::Admin::AccountSerializer
+  end
+
+  # Bolha: the caller says which address it verified. The person can change it until it is
+  # confirmed, so another address is refused.
+  def confirm
+    authorize @account.user, :confirm_approved?
+
+    @account.user.with_lock do
+      raise Mastodon::ValidationError, 'E-mail does not match' unless params[:email].is_a?(String) && params[:email].casecmp?(@account.user.email)
+
+      @account.user.mark_email_as_confirmed!
+    end
+
+    log_action :confirm, @account.user
     render json: @account, serializer: REST::Admin::AccountSerializer
   end
 
