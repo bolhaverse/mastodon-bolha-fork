@@ -40,6 +40,10 @@ GitHub it is a read-only mirror.
 - Links shown without `utm_*`, `fbclid` and other trackers
 - [Bolha UI](https://ui.bolha.us/en/), our theme, in 8 colors
 
+**Sign-ups**
+- `POST /api/v1/admin/accounts/:id/confirm` in the admin API: confirms the e-mail of an approved
+  account, for a sign-up panel that already verified the address
+
 **Media**
 - Large PNG photos are stored as JPEG
 - Uploaded videos are kept to 1920 px and about 5.5 Mbit/s
