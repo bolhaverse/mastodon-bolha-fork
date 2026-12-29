@@ -30,11 +30,13 @@ import {
   attachFullscreenListener,
   detachFullscreenListener,
 } from 'mastodon/features/ui/util/fullscreen';
-import { useBlurhash } from 'mastodon/initial_state';
+import { loadFullVideo, useBlurhash } from 'mastodon/initial_state';
 import { playerSettings } from 'mastodon/settings';
 
+import { DownloadOverlay } from './components/download_overlay';
 import { HotkeyIndicator } from './components/hotkey_indicator';
 import type { HotkeyEvent } from './components/hotkey_indicator';
+import { useFullDownload } from './full_download';
 
 const messages = defineMessages({
   play: { id: 'video.play', defaultMessage: 'Play' },
@@ -226,6 +228,16 @@ export const Video: React.FC<{
   const doubleClickTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
 
+  // Opt-in: fetch the whole file first (never in the editor, where it is local)
+  const {
+    pending: downloadPending,
+    progress: downloadProgress,
+    settled: downloadSettled,
+    playableSrc,
+    start: startDownload,
+    cancel: cancelDownload,
+  } = useFullDownload(src, !!loadFullVideo && !editable);
+
   const [style, api] = useSpring(() => ({
     progress: '0%',
     buffer: '0%',
@@ -262,12 +274,30 @@ export const Video: React.FC<{
       return;
     }
 
-    if (videoRef.current.paused) {
+    if (downloadPending) {
+      startDownload();
+    } else if (videoRef.current.paused) {
       void videoRef.current.play();
     } else {
       videoRef.current.pause();
     }
-  }, []);
+  }, [downloadPending, startDownload]);
+
+  useEffect(() => {
+    if (downloadSettled) {
+      // The browser may refuse to start by itself after a long wait: the video
+      // then stays paused, ready for the next click
+      videoRef.current?.play().catch(() => undefined);
+    }
+  }, [downloadSettled]);
+
+  useEffect(() => {
+    if (startPlaying && revealed && downloadPending) {
+      startDownload();
+    }
+    // Only when the player opens, or a cancelled download would start again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startPlaying, revealed]);
 
   const toggleFullscreen = useCallback(() => {
     if (isFullscreen()) {
@@ -368,7 +398,11 @@ export const Video: React.FC<{
     if (!revealed && videoRef.current) {
       videoRef.current.pause();
     }
-  }, [revealed]);
+
+    if (!revealed) {
+      cancelDownload();
+    }
+  }, [revealed, cancelDownload]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -453,6 +487,10 @@ export const Video: React.FC<{
 
   const handleSeekMouseDown = useCallback(
     (e: React.MouseEvent) => {
+      if (downloadPending) {
+        return;
+      }
+
       const handleSeekMouseUp = () => {
         document.removeEventListener('mousemove', handleSeekMouseMove, true);
         document.removeEventListener('mouseup', handleSeekMouseUp, true);
@@ -485,7 +523,7 @@ export const Video: React.FC<{
       e.preventDefault();
       e.stopPropagation();
     },
-    [setDragging, api],
+    [setDragging, api, downloadPending],
   );
 
   const seekBy = (time: number) => {
@@ -701,10 +739,17 @@ export const Video: React.FC<{
       videoRef.current.muted = startMuted;
     }
 
-    if (startPlaying) {
+    if (startPlaying && !downloadPending) {
       void videoRef.current.play();
     }
-  }, [setDuration, startTime, startVolume, startMuted, startPlaying]);
+  }, [
+    setDuration,
+    startTime,
+    startVolume,
+    startMuted,
+    startPlaying,
+    downloadPending,
+  ]);
 
   const handleProgress = useCallback(() => {
     if (!videoRef.current) {
@@ -773,7 +818,9 @@ export const Video: React.FC<{
 
   let preload;
 
-  if (startTime || fullscreen || dragging) {
+  if (downloadPending) {
+    preload = detailed ? 'metadata' : 'none';
+  } else if (startTime || fullscreen || dragging) {
     preload = 'auto';
   } else if (detailed) {
     preload = 'metadata';
@@ -814,7 +861,7 @@ export const Video: React.FC<{
         {(revealed || editable) && (
           <video
             ref={handleVideoRef}
-            src={src}
+            src={playableSrc}
             poster={preview}
             preload={preload}
             role='button'
@@ -831,6 +878,13 @@ export const Video: React.FC<{
             onTimeUpdate={handleTimeUpdate}
             onVolumeChange={handleVolumeChange}
             style={{ width: '100%' }}
+          />
+        )}
+
+        {downloadProgress && (
+          <DownloadOverlay
+            progress={downloadProgress}
+            onCancel={cancelDownload}
           />
         )}
 

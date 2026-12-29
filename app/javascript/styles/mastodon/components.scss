@@ -4895,6 +4895,37 @@ a.status-card {
     }
   }
 
+  &__download {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgb(from var(--color-bg-media-base) r g b / 65%);
+
+    &__label {
+      font-size: 17px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &__bar {
+      width: min(240px, 80%);
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: rgb(from var(--color-text-on-media) r g b / 30%);
+
+      > div {
+        height: 100%;
+        background: var(--color-text-on-media);
+      }
+    }
+  }
+
   .media-gallery__actions {
     opacity: 0;
     transition: opacity 0.1s ease;

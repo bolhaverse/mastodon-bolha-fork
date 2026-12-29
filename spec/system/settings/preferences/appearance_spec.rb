@@ -20,9 +20,11 @@ RSpec.describe 'Settings preferences appearance page' do
 
     check advanced_layout_field
     check ask_visibility_field
+    check load_full_video_field
 
     expect { save_changes }
       .to change { user.reload.settings['web.reblog_modal'] }.to(true)
+      .and(change { user.reload.settings['web.load_full_video'] }.from(false).to(true))
       .and change { user.reload.settings['web.delete_modal'] }.to(false)
       .and change { user.reload.settings['display_own_posts'] }.to(false)
       .and change { user.reload.settings['display_own_boosts'] }.to(true)
@@ -46,6 +48,10 @@ RSpec.describe 'Settings preferences appearance page' do
 
   def ask_visibility_field
     form_label('defaults.setting_ask_visibility_modal')
+  end
+
+  def load_full_video_field
+    form_label('defaults.setting_load_full_video')
   end
 
   def advanced_layout_field

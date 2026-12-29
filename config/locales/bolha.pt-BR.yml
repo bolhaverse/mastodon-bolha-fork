@@ -7,6 +7,8 @@ pt-BR:
     hints:
       defaults:
         setting_ask_visibility_modal: Respostas e edições não perguntam. Só na interface web
+        setting_load_full_video: "Demora mais para começar, mas não para no meio. Usa mais memória; vídeos acima de 100 MB tocam do jeito normal. Só na interface web"
     labels:
       defaults:
         setting_ask_visibility_modal: Perguntar quem pode ver um post novo antes de publicar
+        setting_load_full_video: Carregar o vídeo inteiro antes de tocar
