@@ -7,6 +7,8 @@ en:
     hints:
       defaults:
         setting_ask_visibility_modal: Replies and edits are not asked. Web interface only
+        setting_load_full_video: "Playback starts later but does not stop halfway. Uses more memory; videos above 100 MB play as usual. Web interface only"
     labels:
       defaults:
         setting_ask_visibility_modal: Ask me who can see a new post before publishing it
+        setting_load_full_video: Load the whole video before playing it

@@ -23,6 +23,7 @@ class InitialStateSerializer < ActiveModel::Serializer
       store[:delete_modal]      = object_account_user.setting_delete_modal
       store[:missing_alt_text_modal] = object_account_user.settings['web.missing_alt_text_modal']
       store[:ask_visibility_modal] = object_account_user.settings['web.ask_visibility_modal']
+      store[:load_full_video] = object_account_user.settings['web.load_full_video']
       store[:auto_play_gif]     = object_account_user.setting_auto_play_gif
       store[:display_media]     = object_account_user.setting_display_media
       store[:expand_spoilers]   = object_account_user.setting_expand_spoilers

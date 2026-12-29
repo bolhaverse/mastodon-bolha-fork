@@ -18,6 +18,7 @@ interface InitialStateMeta {
   delete_modal?: boolean;
   missing_alt_text_modal?: boolean;
   ask_visibility_modal?: boolean;
+  load_full_video?: boolean;
   disable_swiping?: boolean;
   disable_hover_cards?: boolean;
   disabled_account_id?: string;
@@ -127,6 +128,7 @@ export const emojiStyle = getMeta('emoji_style') ?? 'auto';
 export const expandSpoilers = getMeta('expand_spoilers');
 export const forceSingleColumn = !getMeta('advanced_layout');
 export const limitedFederationMode = getMeta('limited_federation_mode');
+export const loadFullVideo = getMeta('load_full_video');
 export const mascot = getMeta('mascot');
 export const me = getMeta('me');
 export const movedToAccountId = getMeta('moved_to_account_id');
