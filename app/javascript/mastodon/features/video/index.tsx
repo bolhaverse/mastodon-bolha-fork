@@ -715,7 +715,7 @@ export const Video: React.FC<{
 
     if (lastTimeRange > -1) {
       void api.start({
-        buffer: `${Math.ceil(videoRef.current.buffered.end(lastTimeRange) / videoRef.current.duration) * 100}%`,
+        buffer: `${Math.ceil((videoRef.current.buffered.end(lastTimeRange) / videoRef.current.duration) * 100)}%`,
       });
     }
   }, [api]);
