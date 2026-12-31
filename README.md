@@ -47,6 +47,7 @@ GitHub it is a read-only mirror.
 **Media**
 - Large PNG photos are stored as JPEG
 - Uploaded videos are kept to 1920 px and about 5.5 Mbit/s
+- An optional preference loads the whole video before playing it, for slow or unstable connections
 
 ## Branches and tags
 
